@@ -1,5 +1,24 @@
 # Imperial Wings 검증 기록
 
+<a id="safety3-recheck-20261224"></a>
+## v0.7.15-dev-safety3 재검사·피드백 양식 교체 — 2026-12-24
+
+공개 ZIP을 내려받아 Linux(GPU 없음)의 Wine 9.0에서 실행했다. 게임 검사는 대부분 화면 없이(`-nullrhi`) 수행했다.
+
+| 항목 | 결과 |
+|---|---|
+| 배포 파일 | ZIP SHA-256 `c98bc89d448ac05f6f06aefd5f81b22560b70dbdd192b761788e93b30e6b40e4`이 릴리스 목록과 일치, 내부 128개 파일 해시 일치 |
+| 소스 지문 | 릴리스 manifest와 태그 소스 모두 `8187bde6de435f866f33792ff1663aeb2b81ad71bd782403f42481cd0ed3b167`(169개 입력) |
+| C++ 검사 11종 | g++·clang++·ASan/UBSan 통과 |
+| Python 검사 5종 | 통과 |
+| 게임 실행 검사 | `Tests/run-*.ps1`과 같은 옵션·판정으로 27/27 통과 |
+| 저장소 Python 드라이버 10종 | 통과. `run-pilot-response.py`의 Windows 파일 잠금 사례는 제외 |
+| 자율비행 연동 | 10대 이착륙, 최소 간격 1.11 m. 응답이 끊기면 제자리에 머물고 다시 연결돼도 스스로 재개하지 않음 |
+| 동봉 안내 서버 | 상태 응답·10대 step 응답·정상 종료. Wine에 없는 함수 때문에 동봉된 `ucrtbase.dll`을 사용 |
+| 피드백 양식 | 태그의 `docs/feedback-form.html`이 ZIP과 달라 `test-portable-release.py`의 양식 대조에 실패. ZIP과 같은 내용으로 교체한 뒤 통과. Chrome 159에서 작성·미리보기·TXT/JSON 저장 15개 검사 통과 |
+
+확인하지 못한 것: 실제 Windows PC, 실물 USB 조종기, `ImperialWingsLauncher.exe`, `run-settings-preservation.py`, `run-radio-profile-lock.py`, 마우스로 조작하는 화면 검사. DirectX 11 소프트웨어 렌더링에서는 HUD와 메뉴만 표시되고 3D 경기장은 검게 나왔다. 실행 환경의 한계로 추정하며 게임 문제인지는 판단하지 못했다.
+
 <a id="v0714-rc1"></a>
 ## v0.7.14-rc1 사전 배포·문서 업데이트 — 2026-10-29 UTC
 

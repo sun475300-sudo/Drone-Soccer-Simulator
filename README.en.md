@@ -1,88 +1,95 @@
 # Imperial Wings · Drone Soccer Simulator
 
-[한국어](README.md) · **English**
+[한국어](README.md)
 
-Imperial Wings is a Windows drone soccer simulator for keyboard or compatible USB controller practice. The default view is the pilot's line of sight from outside the court, and manual flight uses ANGLE self-levelling. The aircraft use motor forces and rigid-body physics; their simulated behaviour is not a measured or certified model of a real aircraft.
+Imperial Wings is a Windows drone soccer simulator for practice with a keyboard or a USB controller. You fly from the pilot's line of sight (LOS) outside the court, and the default ANGLE mode returns the aircraft to level. Flight uses motor forces and rigid-body physics, but it is not a measured model of a real aircraft.
 
-**Latest public download: v0.7.15-dev-safety3, published 29 October 2026. This is a development pre-release, not a finished product.** The game code on main is still based on v0.7.4 and does not incorporate safety3. Use the [v0.7.15-dev-safety3 source tag](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/tree/v0.7.15-dev-safety3) to develop or build this release. A README update does not mean a new binary was published or all work is complete.
+![First-flight guide, Korean interface](https://raw.githubusercontent.com/sun475300-sudo/Drone-Soccer-Simulator/v0.7.13-rc1/docs/images/v0.7.13-first-flight-ko-720.png)
 
-[Download safety3 installer EXE](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/download/v0.7.15-dev-safety3/ImperialWings-Setup-0.7.15-dev-safety3.exe) · [Download safety3 Windows ZIP](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/download/v0.7.15-dev-safety3/ImperialWings-0.7.15-dev-safety3.zip) · [SHA-256 checksums](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/download/v0.7.15-dev-safety3/SHA256SUMS-safety3.txt) · [Release and limitations](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/v0.7.15-dev-safety3) · [Previous v0.7.14-rc1](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/v0.7.14-rc1)
+Screenshot from v0.7.13-rc1.
 
-## What changed in safety3
+## Versions
 
-- Explicit saves recheck controller response, button and throttle settings to avoid overwriting corrupt or unsupported-version files. Unknown fields in valid files are retained.
-- Calibration saves are serialized between new versions using the same lock. Older versions and external programs do not participate; stale edits are not automatically merged.
-- Exit is deferred if AI results cannot be saved. An exit request during a duel waits for AI landing and saving. F6 write-error state is cleared only after a new recording starts successfully.
+| | Version | Status |
+|---|---|---|
+| Public preview | [v0.7.15-dev-safety3](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/v0.7.15-dev-safety3) | Published 29 October 2026, not a finished release |
+| Game code on `main` | v0.7.4 | Source for the public preview is in the [tag](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/tree/v0.7.15-dev-safety3) |
+| Development build | 0.7.22 | As of 2 November 2026, on the development PC only |
 
-## Features carried forward
+Notes on earlier versions are in the [previous README](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/7b71d578902fb628a44e68be147bbead1fd7404f/README.md) and the [verification log](docs/verification.md), both in Korean.
 
-- A six-step first-flight guide: takeoff, hover, movement, landing, first goal and final landing. The guide observes your flight; you choose when to advance and operate ARM and the controls yourself.
-- Illustrated USB connection and calibration guidance, Mode 1 and Mode 2, basic and advanced response settings, and Korean/English selection. Some internal messages are not yet translated.
-- AI defensive practice and a local three-minute duel against three or four AI aircraft, with beginner, intermediate and advanced settings.
-- A read-only comparison screen for saved AI results. You explicitly select reference A and candidate B; mismatched recorded conditions, different versions or source hashes, the same session, automated tests and interrupted sessions are blocked.
-- Improved HUD text/device-name display and feedback when F6 recording cannot be saved.
+## Download and run
 
-![Korean AI result comparison screen](https://raw.githubusercontent.com/sun475300-sudo/Drone-Soccer-Simulator/v0.7.14-rc1/docs/images/v0.7.14-compare-ko.png)
+[Installer EXE](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/download/v0.7.15-dev-safety3/ImperialWings-Setup-0.7.15-dev-safety3.exe) · [Windows ZIP](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/download/v0.7.15-dev-safety3/ImperialWings-0.7.15-dev-safety3.zip) · [SHA-256 list](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/download/v0.7.15-dev-safety3/SHA256SUMS-safety3.txt)
 
-The screenshot is from the previous v0.7.14-rc1 Windows package and uses synthetic test records, not human performance results. It is not evidence that safety3's pending screen checks passed.
+1. The installer asks whether to install into a new folder or update an existing installation. For the ZIP, extract everything into a new folder.
+2. Run `ImperialWingsLauncher.exe`. Keep the `Windows`, `Guidance` and `Prerequisites` folders next to it.
+3. If a Visual C++ component is missing, install `Prerequisites/vc_redist.x64.exe`.
+4. On the controller screen choose the keyboard and close it, then press **F1** for the first-flight guide.
 
-## Requirements and installation
+You need Windows 10 or 11 x64 and a graphics card that supports DirectX 12 with Shader Model 6. The installer also needs .NET Framework 4.8. The program is not signed, so Windows or your browser may show a warning. GitHub's `Source code` ZIP is for development and does not run as a game.
 
-Windows 10 or 11 x64 and a DirectX 12, Shader Model 6 capable GPU are required. The installer requires .NET Framework 4.8. The game requires the Microsoft Visual C++ x64 runtime; a redistributable is included in the package for you to install if needed. Unreal Engine, Python and Git do not need to be installed to run the package.
+Settings and records are stored in `%LOCALAPPDATA%/ImperialWingsSimulator/Saved` and shared by every installation folder. Backup and removal are described in the [installer guide](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.15-dev-safety3/Packaging/Installer/INSTALLER.md).
 
-The installer and program are unsigned, so Windows or your browser may show an unknown publisher or SmartScreen warning.
-
-**Installer:** Run the EXE and choose either a new folder or an update of a recognized existing installation. Updating verifies the existing files, prepares the replacement and retains a backup of the previous program. Close the game before updating. See the [installer, backup and removal guide](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.15-dev-safety3/Packaging/Installer/INSTALLER.md) (Korean) for the supported conditions and recovery limits.
-
-**ZIP:** Extract the entire archive to a new folder, then run ImperialWingsLauncher.exe. Keep the Windows, Guidance and Prerequisites folders alongside it. Do not extract only the launcher. GitHub's automatically generated “Source code” ZIP is for development and is not the runnable Windows package.
-
-Configuration, controller calibration and records are normally stored in %LOCALAPPDATA%/ImperialWingsSimulator/Saved. Separate installation folders share this Windows user's data; they do not isolate settings by version. Installation and removal do not intentionally delete that user-data folder. Keep your calibration files private.
-
-## Keyboard first flight
-
-Start with the keyboard, close controller setup and press F1 to open the guide. All aircraft start disarmed. The guide does not arm or fly for you.
+## First flight
 
 | Key | Action |
 |---|---|
 | F1 | Open or close the first-flight guide |
-| Space | ARM / DISARM; start with throttle at minimum |
-| Up / Down | Increase / decrease throttle |
-| W / S | Tilt forward / backward |
-| A / D | Tilt left / right |
-| Q / E | Turn left / right |
-| 1 / 2 / 3 | Pilot line-of-sight / external observer / arena overview |
+| Space | Arm or disarm. Arming needs minimum throttle |
+| ↑ / ↓ | Throttle up or down |
+| W / S, A / D | Tilt forward or back, left or right |
+| Q / E | Turn left or right |
+| 1 to 5 | Pilot (LOS), observer, overview, audience and referee views |
 | C | Controller setup |
-| F6 | Start / stop a flight recording |
+| F5 / F6 | Save CSV / start and stop a flight recording |
 
-**Throttle remains at its last value when you release Up or Down.** ANGLE returns the aircraft toward level attitude; it does not hold altitude. Land and disarm when finished. After the landing stage, lower the throttle, release the controls and explicitly ARM again before taking off for the first-goal stage. Reaching the goal and completing the final landing are separate steps.
+Throttle stays where it is when you release ↑ or ↓. ANGLE levels the aircraft but does not hold height. Press Space after landing to stop the motors.
+
+The guide goes through takeoff, hover, movement, landing, first goal and final landing. It never arms or flies for you; press **Next** yourself after each step. Before the first-goal step, lower the throttle and arm again.
 
 ## USB controller
 
-1. Connect a data-capable USB cable and select USB joystick mode on the controller, if applicable.
-2. Open C, select the actual detected device, and choose its stick layout. In Mode 1 the right vertical stick is throttle; in Mode 2 the left vertical stick is throttle.
-3. Follow the stick setup instructions to capture the axes, full ranges, neutral positions and minimum throttle. Review the result before confirming and saving it.
-4. Keep throttle at minimum and other sticks centred, then explicitly enable the controller. ARM is a separate action; connection alone does not start flight.
-5. On later launches, use the saved-controller connection option or F8 and check the device and controls again. Recalibrate when the controller, mapping, firmware or computer requires it.
+1. Connect with a data USB cable and select Joystick mode on the controller.
+2. In the game, choose the actual device and the stick layout. In **Mode 1** the right vertical stick is throttle; in **Mode 2** it is the left one.
+3. Follow the stick setup to calibrate full range, neutral and minimum throttle.
+4. Check and save the result. Set throttle to minimum and the other sticks to neutral, then enable the controller. Arming is a separate step.
+5. Next time, use the saved controller or press **F8**. Connecting does not resume flight.
 
-The current input path uses Windows WinMM. Compatibility with every controller is not guaranteed. Physical Boxer stick direction, continuous USB flight, cable loss and reconnection have not been fully tested in this release. No controller is required for keyboard practice.
+Calibrate again when the PC or controller changes. The [illustrated guide](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.13-rc1/docs/controller-visual-guide-2026-10-28.md) (Korean) shows both modes.
 
 ## AI practice and records
 
-In defensive practice, the player controls the blue striker against three or four AI defenders. In the three-minute duel, the player controls one striker against three or four opposing AI aircraft. The AI stop action lands the AI aircraft; you must land your own aircraft yourself. Official 5v5 play remains manual.
+- **Defence practice:** fly the blue striker against three or four red defenders.
+- **Three-minute duel:** fly the blue striker against a red striker and two or three defenders.
+- Difficulty is beginner, intermediate or advanced. Stopping the AI lands only the AI aircraft; land your own.
+- Results are saved only on this PC. A failed save is shown on screen and can be retried.
 
-From AI settings or a saved recent result, open saved-record comparison, choose A and B, then compare. Differences are B minus A. The list is limited to 100 files in filename order and is read on opening or refresh. It supports AI result schema 1 and 2, not F6 JSONL or F5 CSV. It does not edit, delete or transmit source records. Matching recorded fields do not prove all training conditions match or certify skill.
+You can compare two saved results from the AI settings. Results with different conditions are not compared; see the [comparison guide](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.15-dev-safety3/docs/ai-result-comparison.md) (Korean). Official 5v5 matches are flown manually.
 
-## Verification and known limits
+## What has been checked
 
-The [safety3 release record](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/v0.7.15-dev-safety3) reports isolated Unreal automated checks, AI save-failure/exit retries, settings-file preservation, ZIP CRC/hash checks, portable checks (13/13) and installer no-registration checks (65/65). Synthetic input/records and nullrhi tests are not physical-controller or rendered-UI validation. Fixed-timestep checks are not measurements of actual rendering FPS.
+For the public preview, v0.7.15-dev-safety3:
 
-- Physical Boxer calibration/flight, cable loss/reconnection, another physical PC, a complete human first flight, human record comparisons and high-DPI coverage remain unverified.
-- A focus-safety interruption left the actual Korean/English F6 error warning and overlap checks incomplete. The complete installer GUI flow, a real upgrade from public v0.7.14, power loss, disk-full/permission-denied conditions and SmartScreen remain unverified.
-- Real-browser feedback-form testing was blocked by local-file access. Unsaved AI results are not guaranteed to survive forced OS termination.
-- Changes and tests in later isolated local candidates are not counted as included in, or validation of, this public package. Online play, country/world leaderboards, more languages and a full AI coach remain future work.
+- Package hashes and source fingerprint, flight physics, attitude, collisions, input safety, controller setup, AI practice, duels and landing recovery, flight recording and a ten-aircraft autonomy run. Rerun on 24 December 2026 on Linux under Wine, without rendering.
+- The feedback form was filled in and saved as TXT and JSON in Chrome.
 
-The public tag points to [`c0787aba9b3db4f7f41224adfaeada6aa6be9512`](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/commit/c0787aba9b3db4f7f41224adfaeada6aa6be9512). The release record gives build-input SHA-256 `8187bde6de435f866f33792ff1663aeb2b81ad71bd782403f42481cd0ed3b167` across 169 inputs; test scripts and documentation are outside that fingerprint. Verify downloads against the linked SHA-256 list. See the [previous v0.7.14-rc1 record](docs/releases/v0.7.14-rc1.md) for historical checks; they are not fresh safety3 results.
+Not yet checked:
+
+- Calibration, flight, disconnection and reconnection with a physical controller
+- Another PC, high-DPI screens, long sessions and the complete installer screens
+- Measured thrust, drag, battery and sensor values
+
+Automated checks use synthetic input and do not stand in for flying with a real controller. Details are in the [verification log](docs/verification.md#safety3-recheck-20261224) (Korean).
+
+## Plans
+
+1. Finish checking development build 0.7.22 and prepare the next preview
+2. Test a physical controller, another PC and high-DPI screens
+3. Improve net visibility and aircraft identification at a distance
+4. Calibrate thrust, drag, battery and sensor values from measurements
+5. Referee tools, mixed 5v5, LAN and online play, country and world rankings, more languages
 
 ## Feedback
 
-Please use [GitHub Issues](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/issues) to report an issue or suggestion. Include your version, steps, and expected and actual behaviour. Review what you are making public; do not attach personal calibration files or your entire Saved folder. The package also includes an offline feedback-form.html to help prepare a report. It does not send the report automatically.
+Report problems and ideas in [GitHub Issues](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/issues). Include your version, steps, and what you expected and saw. You can also attach a report made with the `feedback-form.html` in the ZIP. The form only saves a file; it never sends anything. Do not attach personal data or controller calibration files.

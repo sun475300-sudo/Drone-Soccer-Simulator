@@ -1,5 +1,16 @@
 # Imperial Wings 작업 체크리스트
 
+<a id="readme-refresh-20261224"></a>
+## README 정리·safety3 재검사 — 2026-12-24
+
+- [x] README 한·영을 버전 현황·실행·조종·AI·확인 범위·계획 중심으로 정리. 로컬 0.7.18~0.7.22 기록은 이전 README 커밋 링크로 남김.
+- [x] `docs/feedback-form.html`을 safety3 ZIP과 같은 내용으로 교체하고 Chrome에서 작성·저장 검사.
+- [x] safety3 공개 ZIP을 Linux/Wine에서 재검사.
+- [ ] 실물 조종기·실제 Windows PC·화면 검사.
+- [ ] main 게임 코드 통합과 개발본 0.7.22 공개.
+
+완료 근거: [검증 기록](docs/verification.md#safety3-recheck-20261224).
+
 <a id="readme-instructions-complete"></a>
 ## DOC-01 README 다운로드·실행 안내 분리 — 2026-10-27
 
