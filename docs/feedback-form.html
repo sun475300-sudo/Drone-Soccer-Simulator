@@ -56,7 +56,7 @@ section,fieldset.card{margin:20px 0;padding:24px;background:var(--paper);border:
 </div><details style="margin-top:18px"><summary>비행 기록·진단 자료를 함께 보내려면</summary><ol><li>F6으로 비행 기록을 시작하고, 착륙·DISARM 후 다시 F6으로 종료합니다.</li><li>Win+R에 <code>%LOCALAPPDATA%\ImperialWingsSimulator\Saved</code>를 넣어 엽니다. FlightLogs의 JSONL, Reports의 CSV, 필요한 Diagnostics 파일만 선택합니다.</li><li>공유 전에 개인 경로·장치 정보를 확인합니다. Config의 개인 조종기 보정이나 Saved 폴더 전체는 첨부하지 않습니다.</li><li>저장한 보고서와 선택 파일을 사용자와 합의한 채팅·메일 등으로 전달합니다. 자동 전송되지 않습니다.</li></ol></details>
 <div class="buttons"><button type="submit">보고서 미리보기</button><button type="button" class="secondary" id="reset-form">새로 작성</button></div></section>
 </form>
-<section id="preview-section" aria-labelledby="preview-heading" hidden><h2 id="preview-heading">5. 확인하고 저장하기</h2><p class="hint">내용을 수정했다면 미리보기를 다시 만드세요. TXT는 읽기·복사하기용, JSON은 항목별 정리용입니다.</p><pre id="preview" tabindex="0" aria-label="전달할 보고서 미리보기"></pre><label class="check"><input id="reviewed" type="checkbox">전달할 내용과 첨부 메모를 확인했습니다.</label><div class="buttons"><button type="button" id="save-txt" disabled>TXT 보고서 저장</button><button type="button" id="save-json" class="secondary" disabled>JSON 보고서 저장</button></div></section>
+<section id="preview-section" aria-labelledby="preview-heading" hidden><h2 id="preview-heading">5. 확인하고 저장하기</h2><p class="hint">내용을 수정했다면 미리보기를 다시 만드세요. TXT는 읽기·복사하기용, JSON은 항목별 정리용입니다.</p><pre id="preview" tabindex="0" aria-label="전달할 보고서 미리보기"></pre><label class="check"><input id="reviewed" type="checkbox">미리보기의 내용과 첨부 메모를 확인했습니다.</label><p class="hint">이 확인은 이 기기에 보고서를 저장하기 위한 것입니다. 실제 전달은 공유할 파일과 수신처를 따로 확인한 뒤 직접 선택해 주세요.</p><div class="buttons"><button type="button" id="save-txt" disabled>TXT 보고서 저장</button><button type="button" id="save-json" class="secondary" disabled>JSON 보고서 저장</button></div></section>
 <footer>피드백 양식 1.0 · DOC-07 · 사용자가 적은 내용만 보고서로 만듭니다. 창을 닫거나 새로고침하면 입력 내용이 사라지므로 먼저 저장하세요. 실행 파일·조종기 설정을 변경하지 않습니다.</footer>
 </main>
 <script>
@@ -120,14 +120,14 @@ section,fieldset.card{margin:20px 0;padding:24px;background:var(--paper);border:
   $('reviewed').addEventListener('change',()=>{$('save-txt').disabled=$('save-json').disabled=!draft||!$('reviewed').checked;});
   function download(format){
     if(!draft||!$('reviewed').checked)return;
-    let url;
+    let url,link;
     try{
       const text=format==='json'?JSON.stringify(draft,null,2)+'\n':'\uFEFF'+reportText;
       url=URL.createObjectURL(new Blob([text],{type:format==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}));
-      const a=document.createElement('a');a.href=url;a.download='IW-feedback-'+draft.created_utc.replace(/[-:.]/g,'')+'-'+draft.report_id.slice(0,8)+'.'+format;document.body.append(a);a.click();a.remove();
+      link=document.createElement('a');link.href=url;link.download='IW-feedback-'+draft.created_utc.replace(/[-:.]/g,'')+'-'+draft.report_id.slice(0,8)+'.'+format;document.body.append(link);link.click();
       status('보고서 다운로드를 요청했습니다. 브라우저의 다운로드 목록에서 파일을 확인한 뒤 선택한 자료와 함께 직접 전달해 주세요.');
     }catch(error){status('다운로드를 시작하지 못했습니다. 미리보기 내용을 선택해 복사하거나 브라우저 다운로드 설정을 확인해 주세요.',true);}
-    finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1500);}
+    finally{try{if(link)link.remove();}finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1500);}}
   }
   $('save-txt').addEventListener('click',()=>download('txt'));$('save-json').addEventListener('click',()=>download('json'));
   $('reset-form').addEventListener('click',()=>{if(!window.confirm('작성한 내용을 지우고 새로 시작할까요? 저장하지 않은 내용은 사라집니다.'))return;form.reset();invalidate();$('preview-section').hidden=true;updateRequirements();status('새 양식입니다. 실제 확인한 내용만 입력해 주세요.');$('title').focus();});
