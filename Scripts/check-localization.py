@@ -51,6 +51,8 @@ HUD_OR_NOTICE_CALL = re.compile(
     r"\b(?:DrawText|AddOnScreenDebugMessage|SetText|SetNotice|ShowNotice|"
     r"ShowMessage|AddNotice|AddMessage|Toast|Notify(?:User|[A-Za-z0-9_]*)?)\s*\("
 )
+# Match notices are looked up in the table when drawn, so each one needs a row.
+MATCH_NOTICE = re.compile(r"\bLog\s*\(")
 
 
 @dataclass(frozen=True)
@@ -518,8 +520,8 @@ def _source_files(source_root: Path) -> list[Path]:
     return sorted(path for path in paths if path.is_file())
 
 
-def inspect_bypasses(source_root: Path, table_path: Path, allowlist: Iterable[dict[str, str]]) -> dict[str, list[dict[str, Any]]]:
-    findings: dict[str, list[dict[str, Any]]] = {"bypassed_hangul_literals": [], "bypassed_english_hud_literals": []}
+def inspect_bypasses(source_root: Path, table_path: Path, allowlist: Iterable[dict[str, str]], english: set[str]) -> dict[str, list[dict[str, Any]]]:
+    findings: dict[str, list[dict[str, Any]]] = {"bypassed_hangul_literals": [], "bypassed_english_hud_literals": [], "untranslated_notices": []}
     resolved_table = table_path.resolve()
     for path in _source_files(source_root):
         if path.resolve() == resolved_table:
@@ -557,7 +559,10 @@ def inspect_bypasses(source_root: Path, table_path: Path, allowlist: Iterable[di
             window = literal.context
             if "ImperialLocalization::Translate" in window or "NSLOCTEXT" in window or "LOCTEXT" in window:
                 continue
-            if HUD_OR_NOTICE_CALL.search(window):
+            if MATCH_NOTICE.search(window):
+                if value.lower() not in english:
+                    findings["untranslated_notices"].append(record)
+            elif HUD_OR_NOTICE_CALL.search(window):
                 findings["bypassed_english_hud_literals"].append(record)
     return findings
 
@@ -572,7 +577,7 @@ def build_report(source_root: Path, table_path: Path, allowlist_path: Optional[P
     rows, parser_problems = parse_translation_table(table_path)
     table_findings = inspect_table(rows, parser_problems)
     allowlist, allowlist_problems = load_allowlist(allowlist_path)
-    bypass_findings = inspect_bypasses(source_root, table_path, allowlist)
+    bypass_findings = inspect_bypasses(source_root, table_path, allowlist, {(row.english or "").lower() for row in rows})
     findings = {**table_findings, **bypass_findings}
     if allowlist_problems:
         findings["allowlist_configuration"] = allowlist_problems
@@ -630,6 +635,7 @@ def markdown_summary(report: dict[str, Any]) -> str:
         "malformed_table_entries": "형식이 잘못된 표 행",
         "bypassed_hangul_literals": "표 밖 한글 리터럴",
         "bypassed_english_hud_literals": "표를 우회한 HUD/알림 영어 문장",
+        "untranslated_notices": "번역 표에 없는 경기 알림",
         "source_read_errors": "소스 읽기 오류",
         "allowlist_configuration": "allowlist 설정 오류",
     }

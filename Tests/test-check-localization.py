@@ -68,6 +68,9 @@ const FTranslation Translations[] =
     DrawText(TEXT("This English HUD notice bypasses the localization table."));
     DrawText(ImperialLocalization::Translate(TEXT("This translated English HUD notice is wrapped.")));
     UE_LOG(LogTemp, Display, TEXT("로그 전용 한글"));
+    UE_LOG(LogTemp, Display, TEXT("Developer only message stays English."));
+    Log(TEXT("This match notice is missing from the table."));
+    Log(TEXT("Identical wording needs review"));
     // TEXT("주석 안의 한글은 리터럴이 아닙니다")
 }
 """,
@@ -96,7 +99,8 @@ def main() -> int:
         only_count(report, "malformed_table_entries", 1, "reports a table row with three fields")
         only_count(report, "bypassed_hangul_literals", 1, "reports a Hangul literal outside the table")
         only_count(report, "bypassed_english_hud_literals", 1, "reports a direct English HUD notice")
-        Expect(report["counts"]["total_findings"] == 11, "sums all synthetic findings")
+        only_count(report, "untranslated_notices", 1, "reports a match notice that is not in the table")
+        Expect(report["counts"]["total_findings"] == 12, "sums all synthetic findings")
         mismatch = report["findings"]["format_placeholder_mismatch"]
         Expect(any(item["english_placeholders"] == ["printf:%d", "printf:%s"] for item in mismatch), "preserves printf placeholder types")
         Expect(any(item["english_placeholders"] == ["brace:{0}"] for item in mismatch), "preserves brace placeholder names")
@@ -123,7 +127,7 @@ def main() -> int:
         )
         allowed_report = CHECKER.build_report(source_root, table, allowlist)
         only_count(allowed_report, "bypassed_hangul_literals", 0, "allowlist suppresses exact log-only Hangul literal")
-        Expect(allowed_report["counts"]["total_findings"] == 10, "allowlist changes only the matching finding")
+        Expect(allowed_report["counts"]["total_findings"] == 11, "allowlist changes only the matching finding")
 
         json_report = temporary / "report.json"
         markdown_report = temporary / "report.md"
@@ -143,10 +147,10 @@ def main() -> int:
         Expect(normal.returncode == 0, "non-strict invocation reports findings without failing")
         Expect(json_report.is_file() and markdown_report.is_file(), "CLI writes requested JSON and Markdown reports")
         parsed_json = json.loads(json_report.read_text(encoding="utf-8"))
-        Expect(parsed_json["counts"]["total_findings"] == 11, "CLI JSON preserves finding count")
+        Expect(parsed_json["counts"]["total_findings"] == 12, "CLI JSON preserves finding count")
         strict = subprocess.run(command + ["--strict"], cwd=REPOSITORY, capture_output=True, text=True, check=False)
         Expect(strict.returncode == 1, "strict invocation fails when findings exist")
-        Expect("11 findings" in strict.stdout, "CLI prints concise finding count")
+        Expect("12 findings" in strict.stdout, "CLI prints concise finding count")
     finally:
         shutil.rmtree(temporary, ignore_errors=True)
 
