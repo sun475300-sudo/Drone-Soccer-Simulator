@@ -22,13 +22,17 @@
 
 위에서부터 중요한 순서다.
 
-1. **PC의 0.7.22를 `main`에 합치기.** 위 표의 수정이 빠지지 않게 병합하고 버전 번호와 소스 지문을 새로 기록한다. 합치기 전에 PC 작업본을 커밋해 둔다.
-2. **Unreal 빌드와 확인.** `Scripts\Build.ps1 -Package` 뒤 위 표의 항목을 화면에서 본다.
-3. **사람과 붙어 보기.** 실제 조종기로 여러 세트를 하면서 본다.
+1. <a id="goal-judgement"></a>**골 판정 고치기(사용자 확인 필요).** 골대를 완전히 통과한 공의 절반이 골로 세어지지 않는다. 실제 게임 기록에서 통과 49번 중 25번만 득점했다([근거](verification.md#sdacs-soccer-20261224)). 원인은 `DroneSoccerRules.cpp`의 `ProcessMotion`이 골대 앞뒤 0.28 m 구간 전체에서 중심 0.10 m 안쪽을 요구하는 것이다.
+   - 제안: `ClearSegment` 검사를 골대 두께 구간(±`GoalThickness/2`)에만 하고 여유를 0.11 m로 둔다. 같은 기록에서 49번이 모두 득점이 된다. 통과 완료 조건(공 전체가 뒤로 빠져나감)과 자기 골대 역진입 반칙은 그대로 둔다.
+   - 함께 바꿀 곳: `Tests/soccer_rules_tests.cpp`의 `TestRolesAndEdges`, `Bridge/drone_soccer.py`의 `referee()`(심판 비교 시험이 차이를 잡는다), `docs/rules-sources-2026.md`의 "보수적으로 무효 처리" 문장.
+   - 판정이 바뀌면 학습 결과도 달라지므로 [학습](#학습-이어서-하기)을 이어서 하고 단계를 새로 만든다.
+2. **PC의 0.7.22를 `main`에 합치기.** 위 표의 수정이 빠지지 않게 병합하고 버전 번호와 소스 지문을 새로 기록한다. 합치기 전에 PC 작업본을 커밋해 둔다.
+3. **Unreal 빌드와 확인.** `Scripts\Build.ps1 -Package` 뒤 위 표의 항목을 화면에서 본다.
+4. **사람과 붙어 보기.** 키보드로 약 40초 겨룬 것까지만 확인했다. 실제 조종기로 3분 세트를 여러 번 하면서 본다.
    - 상대 단계가 실력에 맞게 오르내리는지. 기록은 `%LOCALAPPDATA%\ImperialWingsSimulator\Saved\soccer-rival.json`에 있다.
    - 가장 높은 단계(10)도 계속 지는지. 그렇다면 [학습을 더 하거나](#학습-이어서-하기) 자율 기체의 최고 속도 2.2 m/s를 게임과 `practice.py`에서 함께 올린다.
-4. **새 미리보기 배포.** 공개 ZIP의 `ImperialGuidance.exe`는 옛 순찰만 한다. GitHub Actions `Tests`의 `guidance` 작업이 새 프로그램을 만들어 `Guidance-Windows`로 올려 두므로, 급하면 공개판의 `Guidance` 폴더만 그것으로 바꿔도 된다.
-5. **브랜치 정리.** `main`만 남기기로 했다. 클라우드에서는 삭제가 막혀 있어 남아 있다. 사용자 확인을 받은 뒤 실행한다.
+5. **새 미리보기 배포.** 공개 ZIP의 `ImperialGuidance.exe`는 옛 순찰만 한다. GitHub Actions `Tests`의 `guidance` 작업이 새 프로그램을 만들어 `Guidance-Windows`로 올려 두므로, 급하면 공개판의 `Guidance` 폴더만 그것으로 바꿔도 된다.
+6. **브랜치 정리.** `main`만 남기기로 했다. 클라우드에서는 삭제가 막혀 있어 남아 있다. 사용자 확인을 받은 뒤 실행한다.
 
    ```powershell
    git fetch --prune
@@ -36,9 +40,9 @@
    ```
 
    `codex/topgun-training`의 커밋 `92a233d`만 `main`에 없고 [패치](history/topgun-training-0.7.11.patch)로 보관했다. 릴리스 태그 `v0.7.15-dev-safety3`는 지우지 않는다.
-6. **PR 7(Pillow 11.3.0 → 13.0.0).** GitHub가 알려 준 보안 경고 대부분이 영상 도구의 Pillow 11.3.0 때문으로 보인다(경고 목록은 권한이 없어 직접 보지 못함). `Tools/DroneVideoLab` 시험을 새 버전으로 돌린 뒤 병합한다.
-7. **정식 경기에서 세트 시작 뒤 시동.** 준비 10초 동안 시동이 막히는 것까지만 직접 확인했다.
-8. **실물 조종기, 다른 PC, DPI, 설치 화면** 시험과 [미구현 목록](master-development-plan.md#remaining-priorities).
+7. **PR 7(Pillow 11.3.0 → 13.0.0).** GitHub가 알려 준 보안 경고 대부분이 영상 도구의 Pillow 11.3.0 때문으로 보인다(경고 목록은 권한이 없어 직접 보지 못함). `Tools/DroneVideoLab` 시험을 새 버전으로 돌린 뒤 병합한다.
+8. **정식 경기에서 세트 시작 뒤 시동.** 준비 10초 동안 시동이 막히는 것까지만 직접 확인했다.
+9. **실물 조종기, 다른 PC, DPI, 설치 화면** 시험과 [미구현 목록](master-development-plan.md#remaining-priorities).
 
 ## SDACS 드론축구와 학습하는 상대
 
@@ -70,6 +74,7 @@ python Tools\drone-soccer-training\test_practice.py
 ## 주의할 점
 
 - 공개판은 어느 기체를 사람이 조종하는지 알려 주지 않는다. 그래서 이륙 때 정해진 자리로 올라오지 않은 기체를 사람으로 본다. `autonomous`를 보내는 새 빌드에서는 추측하지 않는다.
+- 사람은 10초 대기 중에도 먼저 출발할 수 있다. 이때 넣은 골을 게임은 세고 브리지는 세지 않는다.
 - 공중에서 Space를 누르면 모터가 꺼져 떨어진다. 넘겨받기는 패드에서 한다.
 - 정식 경기는 사람만 조종한다. SDACS 드론축구는 연습 기능이다.
 - 대소문자만 다른 문자열은 번역표에서 같은 칸을 쓴다(Unreal `FString` 키). `Scripts/check-localization.py`가 찾아 준다.
