@@ -79,7 +79,9 @@ You can compare two saved results from the AI settings. Results with different c
 
 The opponents taught themselves by playing each other and have eleven levels. After a set you win they come back one level stronger, after a loss one weaker, and two levels when the margin is above three goals. The level is remembered between sessions.
 
-This is in the `main` source, not yet in the public v0.7.15-dev-safety3. See [the SDACS document](docs/sdacs-integration.md#drone-soccer) for how they learn.
+The public v0.7.15-dev-safety3 does not include this. To add it, sign in to GitHub, download `Guidance-Windows` from the [test build](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/actions/runs/51546982163) (until 2027-01-23), rename the game's `Guidance` folder and put the downloaded one in its place. Put the original back before you update or uninstall.
+
+The public game does not count a ball that touches the rim on its way in. Fly straight through, within 10 cm of the middle from 30 cm before the goal. This is fixed in `main` and takes effect with the next game build. See [the SDACS document](docs/sdacs-integration.md#drone-soccer) for how the opponents learn.
 
 ## Video review tools
 

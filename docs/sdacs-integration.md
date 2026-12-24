@@ -56,11 +56,12 @@ In `mission` mode the bridge plays one FIDA Class 40 practice set (`--play socce
 - **Rules.** The bridge judges goals, offside and penalties itself, because the game does not send them. `RefereeTests.test_agrees_with_the_game_referee` compares it with `DroneSoccerRules.cpp` over 12000 random steps. A game that does not send `autonomous` (v0.7.15-dev-safety3) is judged by that version's stricter goal rule. The score on the HUD is still the game's own.
 - **SDACS.** Team mates are kept apart by the upstream `batch_compute_forces`. Opponents may touch: blocking is part of the sport. While a striker shoots, its team mates give way to it. During take-off and on the pads the field is off, because neighbouring pads are closer than its range.
 - **A person in the set.** Builds after 0.7.15 send `autonomous` for every aircraft. The released build does not, so the bridge takes an aircraft that is not hovering above its pad at kick-off for a hand-flown one. The person's team mates play at the middle level; only the opponents change level. A set broken off after a minute counts too.
+- **Landing.** After the set everyone climbs, crosses at its team's height and lands on its own pad. An aircraft pushed more than 0.9 m off its pad climbs and comes round again.
 - **Memory.** `%LOCALAPPDATA%\ImperialWingsSimulator\Saved\soccer-rival.json`, or `--memory <file>`. Delete it to start again at level 3.
 
 ### How the teams learn
 
-`practice.py` is a court without graphics. Its autopilot copies the game's position controller, and its two lags were fitted to 17.7 s of telemetry from the released game (`measured-flight.json`). `train.py` changes 25 numbers of a team, plays sets against earlier champions and person-like strikers, keeps what scored better (CMA-ES), and accepts a new champion only when it beats the last four. `levels` then picks eleven evenly spaced opponents.
+`practice.py` is a court without graphics. Its autopilot copies the game's position controller, and its two lags were fitted to 17.7 s of telemetry from the released game (`measured-flight.json`). `train.py` changes 25 numbers of a team, plays sets against earlier champions and person-like strikers, keeps what scored better (CMA-ES), and accepts a new champion only when it beats the last four. `levels` then picks eleven evenly spaced opponents. The court judges goals like the released game, because what counts there counts everywhere.
 
 ```text
 pip install -r Tools/drone-soccer-training/requirements.txt

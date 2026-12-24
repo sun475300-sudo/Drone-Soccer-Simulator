@@ -6,7 +6,9 @@
 
 - `main`에 모든 브랜치를 합쳤다. PR 1~4, 6, 7은 병합 완료, 5는 내용이 없어 닫혔다.
 - `자율 훈련`(Enter)은 이제 SDACS 드론축구 세트를 시작한다. 예전 순찰은 `--play patrol`로 남아 있다.
+- 공개판 v0.7.15-dev-safety3에는 드론축구가 없다. 게임의 `Guidance` 폴더를 커밋 `8a10432`에서 만든 [`Guidance-Windows`](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/actions/runs/51546982163)로 바꾸면 쓸 수 있다. 받으려면 GitHub 로그인이 필요하고 2027-01-23에 지워진다.
 - 개발 PC에만 있는 0.7.22는 `main`에 없다.
+- `main`에 여러 Claude 세션이 올리고 있다. 작업 전에 `git fetch`로 새 커밋을 확인하고, 한 번에 한 세션만 올린다.
 - 오늘 고친 C++는 **Unreal로 빌드한 적이 없다**. 아래 커밋을 실제 빌드로 확인해야 한다.
 
 | 커밋 | 바뀐 내용 | 빌드 뒤 볼 것 |
@@ -23,13 +25,22 @@
 
 위에서부터 중요한 순서다.
 
-1. **PC의 0.7.22를 `main`에 합치기.** 위 표의 수정이 빠지지 않게 병합하고 버전 번호와 소스 지문을 새로 기록한다. 합치기 전에 PC 작업본을 커밋해 둔다.
-2. **Unreal 빌드와 확인.** `Scripts\Build.ps1 -Package` 뒤 위 표의 항목을 화면에서 본다.
-3. **사람과 붙어 보기.** 키보드로 약 40초 겨룬 것까지만 확인했다. 실제 조종기로 3분 세트를 여러 번 하면서 본다.
+1. **드론축구 추가 파일을 릴리스에 붙이기.** 사용자가 공개를 요청했다. 클라우드 세션은 GitHub로 압축 파일을 보낼 수 없어 PC에서 한다. ZIP과 `릴리스_설명.md`(기존 설명 뒤에 안내를 붙인 완성본)는 사용자에게 전달한 인수인계 폴더에 있다. SHA-256이 `a84ff727310588538ca5b980b54b171f8f7c2f8249c78af55f0a68f9bb4a03bf`인지 먼저 확인한다.
+
+   ```powershell
+   Get-FileHash ImperialWings-0.7.15-dev-safety3-DroneSoccer-AddOn.zip
+   gh release upload v0.7.15-dev-safety3 ImperialWings-0.7.15-dev-safety3-DroneSoccer-AddOn.zip
+   gh release edit v0.7.15-dev-safety3 --notes-file 릴리스_설명.md
+   ```
+
+   그 사이 릴리스 설명이 바뀌었으면 완성본에 먼저 반영한다. 끝나면 README 두 개의 `Guidance-Windows` 주소를 릴리스 주소로 바꾼다.
+2. **PC의 0.7.22를 `main`에 합치기.** PC 작업본을 먼저 브랜치에 커밋해 보존한 뒤 `origin/main`을 병합한다. [AGENTS.md](../AGENTS.md)가 제외하라고 한 파일(실행 파일, 보고서, 보정 기록, 비밀번호)은 넣지 않는다. 위 표의 수정이 빠지지 않았는지 확인하고 버전 번호와 소스 지문을 새로 기록한다.
+3. **Unreal 빌드와 확인.** `Scripts\Build.ps1 -Package` 뒤 위 표의 항목을 화면에서 본다.
+4. **사람과 붙어 보기.** 키보드로 약 40초 겨룬 것까지만 확인했다. 실제 조종기로 3분 세트를 여러 번 하면서 본다.
    - 상대 단계가 실력에 맞게 오르내리는지. 기록은 `%LOCALAPPDATA%\ImperialWingsSimulator\Saved\soccer-rival.json`에 있다.
    - 가장 높은 단계(10)도 계속 지는지. 그렇다면 [학습을 더 하거나](#학습-이어서-하기) 자율 기체의 최고 속도 2.2 m/s를 게임과 `practice.py`에서 함께 올린다.
-4. **새 미리보기 배포.** 공개 ZIP의 `ImperialGuidance.exe`는 옛 순찰만 한다. GitHub Actions `Tests`의 `guidance` 작업이 새 프로그램을 만들어 `Guidance-Windows`로 올려 두므로, 급하면 공개판의 `Guidance` 폴더만 그것으로 바꿔도 된다. 이 조합은 실제 Windows에서 [3분 세트 한 번](verification.md#goal-judgement)을 돌려 확인했다.
-5. **브랜치 정리.** `main`만 남기기로 했다. 클라우드에서는 삭제가 막혀 있어 남아 있다. 사용자 확인을 받은 뒤 실행한다.
+5. **새 미리보기 배포.** 새 패키지에는 드론축구가 기본으로 들어간다. 배포하면 README의 추가 파일 안내를 지운다. 배포는 사용자 확인을 받은 뒤 한다.
+6. **브랜치 정리.** `main`만 남기기로 했다. 클라우드에서는 삭제가 막혀 있어 남아 있다. 사용자 확인을 받은 뒤 실행한다.
 
    ```powershell
    git fetch --prune
@@ -37,8 +48,8 @@
    ```
 
    `codex/topgun-training`의 커밋 `92a233d`만 `main`에 없고 [패치](history/topgun-training-0.7.11.patch)로 보관했다(화면 사진 1장 제외). `ci/windows-oneoff`는 끝난 임시 Windows 시험이다. 릴리스 태그 `v0.7.15-dev-safety3`는 지우지 않는다.
-6. **정식 경기에서 세트 시작 뒤 시동.** 준비 10초 동안 시동이 막히는 것까지만 직접 확인했다.
-7. **실물 조종기, 다른 PC, DPI, 설치 화면** 시험과 [미구현 목록](master-development-plan.md#remaining-priorities).
+7. **정식 경기에서 세트 시작 뒤 시동.** 준비 10초 동안 시동이 막히는 것까지만 직접 확인했다.
+8. **실물 조종기, 다른 PC, DPI, 설치 화면** 시험과 [미구현 목록](master-development-plan.md#remaining-priorities).
 
 ## SDACS 드론축구와 학습하는 상대
 
