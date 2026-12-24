@@ -16,7 +16,7 @@ jobs:
           repository: sun475300-sudo/swarm-drone-atc
           path: Saved/swarm-drone-atc
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Native cores and Python tools
