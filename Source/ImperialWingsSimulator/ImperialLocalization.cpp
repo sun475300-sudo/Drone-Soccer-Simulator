@@ -451,7 +451,7 @@ const FTranslation Translations[] =
     {TEXT("STICK SETUP / MODE %d"), TEXT("스틱 설정 / 모드 %d")},
     {TEXT("DEADZONE  %.0f %%"), TEXT("중립 무시 %.0f %%")},
     {TEXT("MODE %d: LEFT %s + YAW  /  RIGHT %s + ROLL"), TEXT("모드 %d: 왼쪽 %s + 러더 / 오른쪽 %s + 롤")},
-    {TEXT("RATE %.0f deg/s"), TEXT("반응 속도 %.0f °/초")},
+    {TEXT("RATE %.0f deg/s"), TEXT("속도 %.0f °/초")},
     {TEXT("EXPO %.0f%%"), TEXT("곡선 %.0f%%")},
     {TEXT("IN %+.2f  OUT %+.2f"), TEXT("입력 %+.2f / 출력 %+.2f")},
     {TEXT("ARM BUTTON: %d  /  %s"), TEXT("시동 버튼: %d / %s")},

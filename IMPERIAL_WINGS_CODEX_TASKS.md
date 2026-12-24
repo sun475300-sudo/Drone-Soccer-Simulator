@@ -10,7 +10,8 @@
 - [x] 18 서버 권한 세션 코어: 조종권·입력 순번·손실 failsafe·재점유 후 새 ARM·사건 로그 수렴(`NetSessionCore.h`) g++164.
 - [x] 진단 ZIP(dry-run 기본·--confirm·보정/비밀 제외·경로/ID 정제·manifest) Python8, 한/영 점검기 Python24(표572행·발견79건).
 - [x] 5 USB 호환 시험표·판정 기준 문서, 전체 일괄 실행 `Tests/run-native-core-tests.sh` 32통과·0실패.
-- [ ] 각 코어의 MSVC `/W4 /WX` 러너 실행과 Unreal 클래스 연결·Editor/Shipping 빌드·패키지 실행본 재검사.
+- [x] 각 코어의 MSVC `/W4 /WX` 러너 실행(2026-12-24).
+- [ ] Unreal 클래스 연결·Editor/Shipping 빌드·패키지 실행본 재검사.
 - [ ] 실제 소켓/두 PC LAN, 실물 Boxer, 다른 PC, 사람 사용성, 13·14 실측 물리, 새 USB 입력 경로.
 [범위·검사·남은 통합 지점](docs/master-development-plan.md#core-2026-10-31). 이 브랜치는 기존 소스를 수정하지 않았고 실행본 동작은 safety3와 같다.
 ---
@@ -53,7 +54,8 @@
 - [x] 최종R3 native292·물리5FPS·조종/입력368·AI281·GPU55·실제OS105+3·포터블13, 지문·정상 종료 대조.
 - [x] 선택형 설치/업데이트·백업/롤백·개인데이터 보존·제거 MVP, 최종65/92/34/57과 선택GUI 확인.
 - [x] 실제 최종 UI 사진 중심 README와 이전 이력 보존. 미구현20묶음 상태·별도 미구현 목록.
-- [ ] 전체6단계 실제키보드 득점까지 연속 완주·초보자 독립 사용성.
+- [x] 전체6단계 실제키보드 득점까지 연속 완주([2026-12-24](docs/verification.md#main-merge-20261224), Linux/Wine).
+- [ ] 초보자 독립 사용성.
 - [ ] 실물Boxer 방향·아밍·연속비행·USB 분리/재연결·다른 물리PC/GPU/Windows사용자.
 - [ ] 전체GUI 설치/제거·전원 중단 복구 검증, 게임 내F7 신고창 통합.
 - [ ] 탑건 통합·국가/세계 순위·추가 언어·정밀 물리·온라인 등 후속.
@@ -70,7 +72,8 @@
 - [x] `docs/feedback-form.html`을 safety3 ZIP과 같은 내용으로 교체하고 Chrome에서 작성·저장 검사.
 - [x] safety3 공개 ZIP을 Linux/Wine에서 재검사.
 - [ ] 실물 조종기·실제 Windows PC·화면 검사.
-- [ ] main 게임 코드 통합과 개발본 0.7.22 공개.
+- [x] main 게임 코드 통합(0.7.15-dev-safety3, 2026-12-24).
+- [ ] 개발본 0.7.22 공개.
 
 완료 근거: [검증 기록](docs/verification.md#safety3-recheck-20261224).
 

@@ -13,8 +13,8 @@ Windows에서 키보드나 USB 조종기로 연습하는 드론축구 시뮬레�
 | 구분 | 버전 | 상태 |
 |---|---|---|
 | 공개 시험판 | [v0.7.15-dev-safety3](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/v0.7.15-dev-safety3) | 2026-10-29 공개, 정식 완성판 아님 |
-| `main` 게임 코드 | v0.7.4 | 공개 시험판 소스는 [태그](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/tree/v0.7.15-dev-safety3)에 있음 |
-| 개발본 | 0.7.22 | 2026-11-02 기준, 개발 PC에만 있고 공개 전 |
+| `main` 소스 | v0.7.15-dev-safety3 + 이후 수정 | 2026-12-24에 통합. 이후 수정한 내용은 아직 실행 파일로 배포하지 않음 |
+| 개발본 | 0.7.22 | 2026-11-02 기준, 개발 PC에만 있음. `main`에 아직 없음 |
 
 이전 버전의 개발 기록은 [이전 README](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/7b71d578902fb628a44e68be147bbead1fd7404f/README.md)와 [검증 기록](docs/verification.md)에 있습니다.
 
@@ -73,6 +73,13 @@ PC나 조종기가 바뀌면 다시 보정합니다. 모드별 그림은 [조종
 
 AI 설정의 **저장 기록 비교**에서 기록 두 개를 골라 비교할 수 있습니다. 조건이 다른 기록끼리는 비교하지 않습니다. 자세한 조건은 [비교 안내](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.15-dev-safety3/docs/ai-result-comparison.md)에 있습니다. 공식 5대5 경기는 수동으로 조종합니다.
 
+## 영상 복기 도구
+
+경기 영상을 PC에서 열어 기체 위치와 이벤트를 기록하는 별도 프로그램의 0.1.0 시험판입니다. 시뮬레이터와 따로 실행하며, 추적 결과는 사람이 확인해야 합니다.
+
+- [Drone Soccer Lab](Tools/drone-soccer-lab/README.md): 브라우저 화면 · [내려받기](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/review-v0.1.0-preview-43725533808)
+- [Drone Video Lab](Tools/DroneVideoLab/README.md): Windows 창 화면 · [내려받기](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/video-lab-v0.1.0-preview-build-2)
+
 ## 확인 범위
 
 공개 시험판 v0.7.15-dev-safety3 기준입니다.
@@ -92,7 +99,7 @@ AI 설정의 **저장 기록 비교**에서 기록 두 개를 골라 비교할 �
 
 ## 앞으로의 계획
 
-1. 개발본 0.7.22의 남은 검증을 마치고 다음 시험판 준비
+1. 개발본 0.7.22를 `main`에 합치고 남은 검증을 마친 뒤 다음 시험판 준비
 2. 실물 조종기, 다른 PC, 고 DPI 화면 확인
 3. 원거리에서 보이는 철망과 기체 식별 개선
 4. 실측값으로 추력, 항력, 배터리, 센서 계수 보정

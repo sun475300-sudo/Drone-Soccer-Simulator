@@ -13,8 +13,8 @@ Screenshot from v0.7.13-rc1.
 | | Version | Status |
 |---|---|---|
 | Public preview | [v0.7.15-dev-safety3](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/v0.7.15-dev-safety3) | Published 29 October 2026, not a finished release |
-| Game code on `main` | v0.7.4 | Source for the public preview is in the [tag](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/tree/v0.7.15-dev-safety3) |
-| Development build | 0.7.22 | As of 2 November 2026, on the development PC only |
+| Source on `main` | v0.7.15-dev-safety3 plus later fixes | Merged on 24 December 2026. The later fixes are not in a published build yet |
+| Development build | 0.7.22 | As of 2 November 2026, on the development PC only and not yet on `main` |
 
 Notes on earlier versions are in the [previous README](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/7b71d578902fb628a44e68be147bbead1fd7404f/README.md) and the [verification log](docs/verification.md), both in Korean.
 
@@ -67,6 +67,13 @@ Calibrate again when the PC or controller changes. The [illustrated guide](https
 
 You can compare two saved results from the AI settings. Results with different conditions are not compared; see the [comparison guide](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.15-dev-safety3/docs/ai-result-comparison.md) (Korean). Official 5v5 matches are flown manually.
 
+## Video review tools
+
+Two separate 0.1.0 previews open match videos on your PC and record aircraft positions and events. They run apart from the simulator, and a person has to check the tracking.
+
+- [Drone Soccer Lab](Tools/drone-soccer-lab/README.md): browser interface · [download](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/review-v0.1.0-preview-43725533808)
+- [Drone Video Lab](Tools/DroneVideoLab/README.md): Windows interface · [download](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/tag/video-lab-v0.1.0-preview-build-2)
+
 ## What has been checked
 
 For the public preview, v0.7.15-dev-safety3:
@@ -84,7 +91,7 @@ Automated checks use synthetic input and do not stand in for flying with a real 
 
 ## Plans
 
-1. Finish checking development build 0.7.22 and prepare the next preview
+1. Merge development build 0.7.22 into `main`, finish checking it and prepare the next preview
 2. Test a physical controller, another PC and high-DPI screens
 3. Improve net visibility and aircraft identification at a distance
 4. Calibrate thrust, drag, battery and sensor values from measurements
