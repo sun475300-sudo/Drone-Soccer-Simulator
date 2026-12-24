@@ -247,6 +247,16 @@ class SoccerOverSdacsTests(unittest.TestCase):
             court.run(1)
             self.assertEqual(self.memory.exists(), bool(sets))
 
+    def test_the_next_set_starts_even_if_the_person_landed_elsewhere(self):
+        court = self.court(person=(0, lambda t: [-6.5, 0, 0.2] if t < 16 else [1, 1, 0.2]))
+        court.run(10+15+180+50)
+        self.assertTrue(court.last["soccer"]["over"])
+        court.person = None  # AUTO gives every aircraft back to SDACS
+        court.press("mission")
+        self.assertFalse(court.run(1)["soccer"]["over"])
+        court.run(30)
+        self.assertEqual({t["stage"] for t in court.last["targets"]} & {"ready", "launch", "return-land"}, set())
+
     def test_the_patrol_drill_is_still_there(self):
         court = Court(GuidanceBridge(REPO, play="patrol"))
         court.press("mission")

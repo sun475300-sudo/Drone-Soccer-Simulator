@@ -351,7 +351,7 @@ class GuidanceBridge:
         plan = self if state is None else state
         started = time.perf_counter()
         playing = mode == "mission" and self.play == "soccer" and len(drones) == 10
-        if playing and mode != plan.mode and (plan.soccer is None or all(
+        if playing and mode != plan.mode and (plan.soccer is None or plan.soccer.over or all(
                 position[2] < 0.55 and np.linalg.norm(position[:2]-home[:2]) < 0.65
                 for _, position, _, home in drones)):
             if plan.soccer is not None and not plan.soccer.over:
