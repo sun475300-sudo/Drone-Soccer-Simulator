@@ -374,7 +374,7 @@ bool AImperialMatchManager::ExportTelemetry()
 void AImperialMatchManager::RecordGuardImpact(ASoccerDronePawn* Drone,float DissipatedJ)
 {
     const int32 Id=Drones.IndexOfByKey(Drone);
-    if(Id!=INDEX_NONE)Log(FString::Printf(TEXT("IW-%02d guard contact: %.0f%% integrity, %.1f J estimated dissipated work."),Id+1,Drone->GetGuardIntegrityPercent(),DissipatedJ));
+    if(Id!=INDEX_NONE)Log(FString::Printf(TEXT("%s-%02d guard contact: %.0f%% integrity, %.1f J estimated dissipated work."),Id<5?TEXT("IW"):TEXT("WG"),Id%5+1,Drone->GetGuardIntegrityPercent(),DissipatedJ));
 }
 void AImperialMatchManager::ToggleFlightRecording()
 {

@@ -188,7 +188,7 @@ const FTranslation Translations[] =
     {TEXT("Flight recording saved in Saved/FlightLogs."),TEXT("비행 기록을 FlightLogs 폴더에 저장했습니다.")},
     {TEXT("Recording actual controls and physics. F6 stops recording."),TEXT("조종 입력과 비행 상태를 기록 중입니다. F6으로 기록을 마치세요.")},
     {TEXT("Flight recording stopped: could not write to Saved/FlightLogs."),TEXT("비행 기록이 중단됐습니다. FlightLogs 폴더에 저장할 수 없습니다.")},
-    {TEXT("IW-%02d guard contact: %.0f%% integrity, %.1f J estimated dissipated work."),TEXT("IW-%02d 가드 충돌 · 내구도 %.0f%% · 추정 흡수 에너지 %.1f J")},
+    {TEXT("%s-%02d guard contact: %.0f%% integrity, %.1f J estimated dissipated work."),TEXT("%s-%02d 가드 충돌 · 내구도 %.0f%% · 추정 흡수 에너지 %.1f J")},
     {TEXT("Fleet landing complete. All motors disarmed."),TEXT("전체 착륙 완료 · 모든 모터를 껐습니다.")},
     {TEXT("Stop AI practice and land before starting an official manual match."),TEXT("공식 수동 경기 전에 AI 연습을 멈추고 착륙해 주세요.")},
     {TEXT("AI practice uses the blue striker. Stop AI or RESET before changing aircraft."),TEXT("AI 연습에서는 파란 공격수를 조종합니다. 기체 변경 전 AI를 멈추거나 초기화해 주세요.")},
