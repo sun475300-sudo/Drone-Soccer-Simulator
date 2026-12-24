@@ -35,7 +35,7 @@ def run(args):
     checks=[]
     def check(name,condition):
         checks.append(dict(name=name,passed=bool(condition)))
-        (output/'result.json').write_text(json.dumps(dict(ok=all(c['passed'] for c in checks),checks=checks),indent=2),encoding='utf-8')
+        (output/'result.json').write_text(json.dumps(dict(ok=False,completed=False,checks=checks),indent=2),encoding='utf-8')
         if not condition:raise AssertionError(name)
         print('PASS '+name,flush=True)
     manifest=json.loads((root/'release-manifest.json').read_text(encoding='utf-8-sig'))
@@ -50,7 +50,7 @@ def run(args):
     check('all released file hashes match',True)
     verify_feedback_form(root,manifest,args.feedback_source.resolve(),hashed_paths)
     check('standalone feedback form exists, is checksummed and matches reviewed source',True)
-    check('no pilot settings or generated Saved directory',not any(p.name.casefold() in {'radioprofile.json','pilotcontrols.json'} or p.name=='Saved' for p in root.rglob('*')))
+    check('no pilot settings or generated Saved directory',not any(p.name.casefold() in {'radioprofile.json','pilotcontrols.json','pilotresponse.json'} or p.name=='Saved' for p in root.rglob('*')))
     inspection=output/'launcher-inspection.json'
     p=subprocess.run([str(root/'ImperialWingsLauncher.exe'),'--inspect',str(inspection)],env=clean,cwd=str(output),timeout=15)
     state=json.loads(inspection.read_text(encoding='utf-8-sig'))
@@ -82,7 +82,8 @@ def run(args):
         if profile:
             (data/'Config').mkdir();shutil.copy2(profile,data/'Config/RadioProfile.json')
         result=output/(label+'-storage.json')
-        command=[str(binary),'-nullrhi','-nosound','-unattended','-nosplash','-ImperialStorageSmoke','-ImperialDataDir='+str(data),'-ImperialStorageResult='+str(result),'-abslog='+str(output/(label+'-game.log'))]
+        engine_user=output/(label+' engine user');engine_user.mkdir()
+        command=[str(binary),'-nullrhi','-nosound','-unattended','-nosplash','-UserDir='+str(engine_user),'-ImperialStorageSmoke','-ImperialDataDir='+str(data),'-ImperialStorageResult='+str(result),'-abslog='+str(output/(label+'-game.log'))]
         if profile:command.append('-ImperialStorageExpectSaved')
         p=subprocess.run(command,env=clean,cwd=str(output),timeout=60)
         check(label+' standalone Unreal storage result',p.returncode==0 and result.exists())
@@ -95,7 +96,10 @@ def run(args):
     if args.real_profile:
         # Genuine existing local calibration, isolated QA only; never copied to the release.
         storage('existing-real-profile',args.real_profile.resolve())
-    check('package remains free of generated pilot data after execution',not any(p.name.casefold() in {'radioprofile.json','pilotcontrols.json'} or p.name=='Saved' for p in root.rglob('*')))
+    check('package remains free of generated pilot data after execution',not any(p.name.casefold() in {'radioprofile.json','pilotcontrols.json','pilotresponse.json'} or p.name=='Saved' for p in root.rglob('*')))
+    expected=16 if args.real_profile else 13
+    assert len(checks)==expected and all(c['passed'] for c in checks),'Incomplete portable verification'
+    (output/'result.json').write_text(json.dumps(dict(ok=True,completed=True,expected_check_count=expected,checks=checks,build=manifest['build']),indent=2),encoding='utf-8')
     print(str(output/'result.json'))
 
 if __name__=='__main__':
@@ -105,4 +109,16 @@ if __name__=='__main__':
     parser.add_argument('--real-profile',type=Path)
     parser.add_argument('--feedback-source',type=Path,default=Path(__file__).resolve().parents[1]/'docs'/'feedback-form.html',
                         help='Reviewed original HTML used to check the bundled feedback form')
-    run(parser.parse_args())
+    args=parser.parse_args()
+    output_preexisting=args.output.exists()
+    try:
+        run(args)
+    except Exception as error:
+        # Preserve previous test runs; mark only this fresh run as failed.
+        if not output_preexisting and args.output.is_dir():
+            result=args.output/'result.json'
+            try: state=json.loads(result.read_text(encoding='utf-8')) if result.exists() else {}
+            except (ValueError,OSError): state={}
+            state.update(ok=False,completed=False,failure=str(error))
+            result.write_text(json.dumps(state,indent=2),encoding='utf-8')
+        raise

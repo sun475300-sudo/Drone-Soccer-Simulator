@@ -549,6 +549,7 @@ void ASoccerDronePawn::SetPowerVerificationConditions(double MaximumCurrentA,dou
 {
     if(!FParse::Param(FCommandLine::Get(),TEXT("ImperialPowerSmoke")))return;
     PhysicalParams.Battery.MaximumCurrentA=FMath::Clamp(MaximumCurrentA,0.,200.);
+    ++BatteryResetEpoch;
     BatteryState=ImperialPhysics::BatteryState{};BatteryState.Soc=FMath::Clamp(Soc,0.,1.);
     BatteryState.VoltageV=FMath::Lerp(PhysicalParams.Battery.EmptyVoltageV,PhysicalParams.Battery.FullVoltageV,BatteryState.Soc);
 }
@@ -568,7 +569,7 @@ float ASoccerDronePawn::GetTiltDegrees() const
 }
 void ASoccerDronePawn::SetAngleVerificationInput(FVector Stick,float Throttle)
 {
-    if(!FParse::Param(FCommandLine::Get(),TEXT("ImperialAngleSmoke"))&&!FParse::Param(FCommandLine::Get(),TEXT("ImperialPowerSmoke"))&&!FParse::Param(FCommandLine::Get(),TEXT("ImperialThrottleSmoke")))return;
+    if(!FParse::Param(FCommandLine::Get(),TEXT("ImperialAngleSmoke"))&&!FParse::Param(FCommandLine::Get(),TEXT("ImperialPowerSmoke"))&&!FParse::Param(FCommandLine::Get(),TEXT("ImperialThrottleSmoke"))&&!FParse::Param(FCommandLine::Get(),TEXT("ImperialResponseSmoke")))return;
     bAngleVerificationInput=true;
     AngleVerificationStick=Stick.GetClampedToMaxSize(1);
     AngleVerificationThrottle=FMath::Clamp(Throttle,0.f,1.f);
@@ -632,7 +633,7 @@ void ASoccerDronePawn::ToggleArm()
 {
     if(const auto* Pilot=Cast<AImperialPlayerController>(GetController());Pilot&&Pilot->IsInputResetThisFrame())return;
     if (const auto* Pilot=Cast<APlayerController>(GetController()))
-        if (const auto* HUD=Cast<AImperialHUD>(Pilot->GetHUD()); HUD&&HUD->IsRadioPanelOpen()) return;
+        if (const auto* HUD=Cast<AImperialHUD>(Pilot->GetHUD()); HUD&&HUD->IsPilotMenuOpen()) return;
     if (bAutonomousEnabled)
     {
         SetAutonomousEnabled(false);
@@ -649,8 +650,25 @@ void ASoccerDronePawn::SetAutonomousTarget(const FVector& WorldPosition)
     }
 }
 
+bool ASoccerDronePawn::SetAutonomousHorizontalLimits(float SpeedMps,float AccelerationMps2)
+{
+    if(!FMath::IsFinite(SpeedMps)||!FMath::IsFinite(AccelerationMps2)||
+       SpeedMps<.1f||SpeedMps>3.f||AccelerationMps2<.1f||AccelerationMps2>4.f)return false;
+    AutonomousHorizontalSpeedLimitMps=SpeedMps;
+    AutonomousHorizontalAccelerationLimitMps2=AccelerationMps2;
+    return true;
+}
+
+void ASoccerDronePawn::ResetAutonomousHorizontalLimits()
+{
+    AutonomousHorizontalSpeedLimitMps=2.2f;
+    AutonomousHorizontalAccelerationLimitMps2=3.2f;
+}
+
 void ASoccerDronePawn::SetAutonomousEnabled(bool bEnabled)
 {
+    // Also restore on an idempotent disable so a later SDACS/HOLD launch cannot inherit AI limits.
+    if(!bEnabled)ResetAutonomousHorizontalLimits();
     if(bEnabled)if(const auto* Match=Cast<AImperialMatchManager>(UGameplayStatics::GetActorOfClass(GetWorld(),AImperialMatchManager::StaticClass()));Match&&!Match->IsAutonomyAllowed())
     {LastSafetyMessage=TEXT("AUTONOMY BLOCKED: PRACTICE ONLY");return;}
     if (bAutonomousEnabled == bEnabled)
@@ -794,6 +812,7 @@ void ASoccerDronePawn::ClearController()
 
 void ASoccerDronePawn::ResetDrone()
 {
+    ResetAutonomousHorizontalLimits();
     bAngleVerificationInput=false;AngleVerificationThrottle=0;AngleVerificationStick=FVector::ZeroVector;
     bAutonomousEnabled = false;
     SetArmed(false);
@@ -801,6 +820,7 @@ void ASoccerDronePawn::ResetDrone()
     KeyboardThrottle = 0.0f;
     KeyboardThrottleStep = 0.0f;
     Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
+    ++BatteryResetEpoch;
     BatteryState=ImperialPhysics::BatteryState{};PowerBudget={};MotorStates={};NetStates={};Sensors.Reset(FCrc::StrCrc32(*GetName()));PhysicalTime=0;PreviousVelocityMS=FVector::ZeroVector;CageCompression=0;
     GuardState={};LastWearOther.Reset();LastWearContactTime=-100;GuardScuffs->ClearInstances();UpdateGuardMaterial();SetEquipmentInspection(false);
     Body->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
@@ -812,7 +832,7 @@ void ASoccerDronePawn::ResetDrone()
 void ASoccerDronePawn::ResetFromPilotInput()
 {
     if(const auto* Pilot=Cast<AImperialPlayerController>(GetController());Pilot&&(Pilot->IsReadOnlyView()||Pilot->IsEquipmentInspection()))return;
-    if(const auto* Pilot=Cast<APlayerController>(GetController()))if(const auto* HUD=Cast<AImperialHUD>(Pilot->GetHUD());HUD&&HUD->IsRadioPanelOpen())return;
+    if(const auto* Pilot=Cast<APlayerController>(GetController()))if(const auto* HUD=Cast<AImperialHUD>(Pilot->GetHUD());HUD&&HUD->IsPilotMenuOpen())return;
     ResetDrone();
     if(auto* Pilot=Cast<AImperialPlayerController>(GetController()))Pilot->FlushPilotContextKeys();
 }
@@ -840,7 +860,7 @@ void ASoccerDronePawn::Tick(float Dt)
     {
         bool Modal=false;
         if(const auto* Pilot=Cast<APlayerController>(GetController()))
-            if(const auto* HUD=Cast<AImperialHUD>(Pilot->GetHUD()))Modal=HUD->IsRadioPanelOpen();
+            if(const auto* HUD=Cast<AImperialHUD>(Pilot->GetHUD()))Modal=HUD->IsPilotMenuOpen();
         const auto* RolePilot=Cast<AImperialPlayerController>(GetController());
         // EvaluateInputDelegates may already have cached axes when a reset action
         // flushes keys mid-frame. Discard that frame's cached axis callbacks too.
@@ -859,6 +879,7 @@ void ASoccerDronePawn::PhysicsStep(FPhysScene_Chaos* Scene,float Dt)
     // Scene supplies the actual synchronous Chaos frame budget after its clamp.
     // One control update per physics frame, NOT a PID update per Chaos substep.
     if(Dt<=KINDA_SMALL_NUMBER||!Body->IsSimulatingPhysics())return;
+    ++PhysicsStepSequence;
     const FVector VelocityMS=Body->GetPhysicsLinearVelocity()/100.;const FQuat Rotation=Body->GetComponentQuat();
     const float SampleSeconds=PreviousPhysicsSeconds>0?PreviousPhysicsSeconds:Dt;
     const FVector Specific=Rotation.UnrotateVector((VelocityMS-PreviousVelocityMS)/FMath::Max(.001f,SampleSeconds)-FVector(0,0,GetWorld()->GetGravityZ()/100.));PreviousVelocityMS=VelocityMS;
@@ -875,7 +896,9 @@ FVector ASoccerDronePawn::CalculateAutonomousRate(float& OutCollectiveThrustN,fl
     // Position -> velocity -> acceleration cascade with speed/tilt limits. This keeps
     // planner waypoint changes physically bounded instead of snapping the aircraft.
     FVector DesiredVelocity = PositionErrorM * 0.8;
-    const FVector Horizontal = FVector(DesiredVelocity.X, DesiredVelocity.Y, 0).GetClampedToMaxSize(2.2);
+    // Preserve the original double-valued defaults exactly for all non-transit control.
+    const double HorizontalSpeedLimit = AutonomousHorizontalSpeedLimitMps==2.2f?2.2:static_cast<double>(AutonomousHorizontalSpeedLimitMps);
+    const FVector Horizontal = FVector(DesiredVelocity.X, DesiredVelocity.Y, 0).GetClampedToMaxSize(HorizontalSpeedLimit);
     DesiredVelocity.X = Horizontal.X;
     DesiredVelocity.Y = Horizontal.Y;
     DesiredVelocity.Z = FMath::Clamp(DesiredVelocity.Z, -1.2, 1.5);
@@ -885,7 +908,8 @@ FVector ASoccerDronePawn::CalculateAutonomousRate(float& OutCollectiveThrustN,fl
     AutonomousVelocityIntegral+=VelocityError*(Step*.25);
     for(int32 Axis=0;Axis<3;++Axis)AutonomousVelocityIntegral[Axis]=FMath::Clamp(AutonomousVelocityIntegral[Axis],-.8,.8);
     FVector DesiredAcceleration = VelocityError * 1.6 + AutonomousVelocityIntegral;
-    const FVector HorizontalAcceleration = FVector(DesiredAcceleration.X, DesiredAcceleration.Y, 0).GetClampedToMaxSize(3.2);
+    const double HorizontalAccelerationLimit = AutonomousHorizontalAccelerationLimitMps2==3.2f?3.2:static_cast<double>(AutonomousHorizontalAccelerationLimitMps2);
+    const FVector HorizontalAcceleration = FVector(DesiredAcceleration.X, DesiredAcceleration.Y, 0).GetClampedToMaxSize(HorizontalAccelerationLimit);
     DesiredAcceleration.X = HorizontalAcceleration.X;
     DesiredAcceleration.Y = HorizontalAcceleration.Y;
     DesiredAcceleration.Z = FMath::Clamp(DesiredAcceleration.Z, -3.0, 4.0);
@@ -1046,11 +1070,14 @@ void ASoccerDronePawn::ApplyFlightForces(float Dt)
         const float Roll=bAngleVerificationInput?AngleVerificationStick.X:(USB?Radio->GetNormalizedRoll():(bUseBoxer?NormalizeUsb(UsbRoll,bInvertRoll):KeyRoll));
         const float Pitch=bAngleVerificationInput?AngleVerificationStick.Y:(USB?Radio->GetNormalizedPitch():(bUseBoxer?NormalizeUsb(UsbPitch,bInvertPitch):KeyPitch));
         const float Yaw=bAngleVerificationInput?AngleVerificationStick.Z:(USB?Radio->GetNormalizedYaw():(bUseBoxer?NormalizeUsb(UsbYaw,bInvertYaw):KeyYaw));
-        const auto Desired=ImperialPhysics::AngleDesiredUp(Roll,Pitch,MaximumTiltDegrees);
+        const ImperialInput::PilotResponse Response=Radio?Radio->GetPilotResponse():ImperialInput::PilotResponse{};
+        const auto Desired=ImperialPhysics::AngleDesiredUp(Response.Shape(0,Roll),Response.Shape(1,Pitch),MaximumTiltDegrees);
         const FQuat Heading(FRotator(0,Body->GetComponentRotation().Yaw,0));
         const FVector DesiredUpBody=R.UnrotateVector(Heading.RotateVector(FVector(Desired.X,Desired.Y,Desired.Z)));
-        const auto TiltRate=ImperialPhysics::AngleBodyRate({DesiredUpBody.X,DesiredUpBody.Y,DesiredUpBody.Z},AngleGainPerSecond,FMath::DegreesToRadians(MaximumAngleRateDegrees));
-        TargetRate=FVector(TiltRate.X,TiltRate.Y,Yaw*FMath::Min(MaxRateDegrees.Z,180.)*(PI/180.));
+        const auto TiltRate=ImperialPhysics::AngleBodyRate({DesiredUpBody.X,DesiredUpBody.Y,DesiredUpBody.Z},AngleGainPerSecond,FMath::DegreesToRadians(360.));
+        const auto Limited=Response.LimitTiltRates(TiltRate.X,TiltRate.Y);
+        TargetRate=FVector(Limited[0],Limited[1],Response.Shape(2,Yaw)*Response.RateDegrees[2]*(PI/180.));
+        LastManualTargetRateDegrees=TargetRate*(180./PI);
     }
     const FVector Error=TargetRate-Rate;
     const FVector Derivative=(Rate-PreviousBodyRate)/(PreviousPhysicsSeconds>0?PreviousPhysicsSeconds:Step);PreviousBodyRate=Rate;

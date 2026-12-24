@@ -46,6 +46,15 @@ public:
     UFUNCTION(BlueprintCallable, Category="Drone|Autonomy")
     void SetAutonomousEnabled(bool bEnabled);
 
+    /** Session-scoped horizontal controller ceilings; no motor/vertical/manual tuning.
+     *  Finite values in 0.1-3.0 m/s and 0.1-4.0 m/s^2 only; rejection retains prior limits.
+     *  AI duel transit is the only production caller. Reset/disable/end restore defaults.
+     */
+    bool SetAutonomousHorizontalLimits(float SpeedMps,float AccelerationMps2);
+    void ResetAutonomousHorizontalLimits();
+    float GetAutonomousHorizontalSpeedLimitMps() const { return AutonomousHorizontalSpeedLimitMps; }
+    float GetAutonomousHorizontalAccelerationLimitMps2() const { return AutonomousHorizontalAccelerationLimitMps2; }
+
     UFUNCTION(BlueprintCallable, Category="Drone|Safety")
     bool SetArmed(bool bShouldArm);
 
@@ -107,6 +116,12 @@ public:
     void SetWakeSources(const TArray<FVector>& PositionsM,const TArray<float>& ThrustsN);
     float GetBatteryPercent() const { return static_cast<float>(BatteryState.Soc*100.); }
     float GetBatteryVoltage() const { return static_cast<float>(BatteryState.VoltageV); }
+    double GetBatterySoc() const { return BatteryState.Soc; }
+    double GetBatteryVoltageV() const { return BatteryState.VoltageV; }
+    double GetBatteryCapacityAh() const { return PhysicalParams.Battery.CapacityAh; }
+    bool IsBatteryModelEnabled() const { return bBatteryModel; }
+    uint64 GetBatteryResetEpoch() const { return BatteryResetEpoch; }
+    uint64 GetPhysicsStepSequence() const { return PhysicsStepSequence; }
     double GetFlightModelSeconds() const { return FlightModelSeconds; }
     double GetSensorModelSeconds() const { return SensorElapsedSeconds; }
     double GetBatteryConsumedAh() const { return BatteryState.ConsumedAh; }
@@ -128,6 +143,7 @@ public:
     FString GetFlightModeName() const { return TEXT("ANGLE"); }
     float GetTiltDegrees() const;
     float GetAngleLimitDegrees() const { return MaximumTiltDegrees; }
+    FVector GetManualTargetRateDegrees() const { return LastManualTargetRateDegrees; }
     /** Explicit in-engine verification fixture; unavailable without its test flag. */
     void SetAngleVerificationInput(FVector Stick, float Throttle);
 
@@ -218,6 +234,7 @@ protected:
     bool bInvertThrottle = false;
 
 private:
+    FVector LastManualTargetRateDegrees=FVector::ZeroVector;
     bool bAngleVerificationInput=false;
     FVector AngleVerificationStick=FVector::ZeroVector;
     float AngleVerificationThrottle=0;
@@ -282,10 +299,14 @@ private:
     float UsbPitch = 0.0f;
     float UsbYaw = 0.0f;
     float UsbThrottle = 0.0f;
+    float AutonomousHorizontalSpeedLimitMps = 2.2f;
+    float AutonomousHorizontalAccelerationLimitMps2 = 3.2f;
     float AutonomousThrottle = 0.0f;
     float AutonomousHeading = 0.0f;
     float RotorAngle = 0.0f;
     double FlightModelSeconds = 0;
+    uint64 BatteryResetEpoch = 0;
+    uint64 PhysicsStepSequence = 0;
     double SensorElapsedSeconds = 0;
     float PreviousPhysicsSeconds = 0;
     void PhysicsStep(FPhysScene_Chaos* Scene,float Dt);
