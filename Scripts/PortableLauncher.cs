@@ -108,7 +108,7 @@ internal static class PortableLauncher
             using(var game=Process.Start(new ProcessStartInfo(Game,options){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(Game)}))
             {
                 game.WaitForExit();
-                if(game.ExitCode!=0)throw new Exception("게임을 시작하지 못했습니다. 최신 그래픽 드라이버와 DirectX 12 / Shader Model 6 지원 여부를 확인해 주세요.\n진단 폴더: "+run);
+                if(game.ExitCode!=0)throw new Exception("게임이 시작되지 않았거나 도중에 비정상 종료됐습니다(종료 코드 "+game.ExitCode+"). 최신 그래픽 드라이버와 DirectX 12 / Shader Model 6 지원 여부를 확인해 주세요.\n진단 폴더: "+run);
             }
             return 0;
         }
