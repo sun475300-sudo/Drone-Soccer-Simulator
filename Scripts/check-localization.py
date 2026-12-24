@@ -377,13 +377,14 @@ def inspect_table(rows: Iterable[TableRow], parser_problems: Iterable[dict[str, 
             findings["empty_korean"].append(identity)
         if row.english is None or row.korean is None:
             continue
-        if row.english in seen_keys:
-            first = seen_keys[row.english]
+        key = row.english.casefold()  # FString map keys ignore case, so the later row wins.
+        if key in seen_keys:
+            first = seen_keys[key]
             findings["duplicate_english_keys"].append(
                 {"entry": row.index, "line": row.line, "english": row.english, "first_entry": first.index, "first_line": first.line}
             )
         else:
-            seen_keys[row.english] = row
+            seen_keys[key] = row
         if _looks_untranslated(row.english, row.korean):
             findings["identical_probably_untranslated"].append(identity)
         english_placeholders = _placeholder_list(row.english)

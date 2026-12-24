@@ -55,7 +55,7 @@ const FTranslation Translations[] =
     {TEXT("Printf %d %s"), TEXT("서식 %d")},
     {TEXT("Brace {0}"), TEXT("중괄호 {1}")},
     {TEXT("Duplicate"), TEXT("중복 하나")},
-    {TEXT("Duplicate"), TEXT("중복 둘")},
+    {TEXT("DUPLICATE"), TEXT("중복 둘")},
     {TEXT("extra"), TEXT("추가"), TEXT("third")},
 };
 }
@@ -95,7 +95,7 @@ def main() -> int:
         only_count(report, "empty_korean", 1, "reports an empty Korean field")
         only_count(report, "identical_probably_untranslated", 1, "reports an identical sentence-like translation")
         only_count(report, "format_placeholder_mismatch", 2, "reports printf and brace placeholder mismatches")
-        only_count(report, "duplicate_english_keys", 1, "reports duplicate English lookup keys")
+        only_count(report, "duplicate_english_keys", 1, "reports duplicate English lookup keys, which Unreal compares without case")
         only_count(report, "malformed_table_entries", 1, "reports a table row with three fields")
         only_count(report, "bypassed_hangul_literals", 1, "reports a Hangul literal outside the table")
         only_count(report, "bypassed_english_hud_literals", 1, "reports a direct English HUD notice")
