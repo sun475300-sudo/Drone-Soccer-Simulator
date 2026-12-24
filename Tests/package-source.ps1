@@ -31,7 +31,7 @@ if ([IO.Path]::GetExtension($archivePath) -ne '.zip') { throw 'OutputPath must e
 if (Test-Path -LiteralPath $archivePath) { throw 'OutputPath already exists; choose a new archive name.' }
 $prefix = 'Drone-Soccer-Simulator/'
 $rootPrefix = $sourceRoot + [IO.Path]::DirectorySeparatorChar
-$sourceFolders = @('Source','Config','Content','ArtSource','Bridge','Scripts','Tests','Plugins','docs','.github')
+$sourceFolders = @('Source','Config','Content','ArtSource','Bridge','Scripts','Tests','Plugins','Packaging','Tools','docs','.github')
 $excludedDirectories = @('.git','.venv','.vs','.idea','Binaries','Build','Intermediate','DerivedDataCache','Saved','dist','node_modules','__pycache__','References','Verification')
 $excludedExtensions = @('.exe','.dll','.pdb','.obj','.lib','.exp','.ilk','.idb','.iobj','.ipdb','.pyc','.pyo','.pyd','.log','.pdf','.zip','.7z','.rar','.pem','.pfx','.p12','.key','.blend1')
 $rootExtensions = @('.uproject','.cmd','.bat','.ps1','.py','.md','.txt','.json','.yml','.yaml','.toml','.ini')
@@ -91,17 +91,17 @@ try {
             foreach ($file in $orderedFiles) {
                 $relative = $file.FullName.Substring($rootPrefix.Length).Replace('\','/')
                 $entry = $zip.CreateEntry($prefix+$relative,[IO.Compression.CompressionLevel]::Optimal)
-                $input = [IO.File]::Open($file.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
+                $reader = [IO.File]::Open($file.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
                 $output = $entry.Open()
                 $hash = [Security.Cryptography.SHA256]::Create()
                 try {
-                    while (($count = $input.Read($buffer,0,$buffer.Length)) -gt 0) {
+                    while (($count = $reader.Read($buffer,0,$buffer.Length)) -gt 0) {
                         $output.Write($buffer,0,$count)
                         [void]$hash.TransformBlock($buffer,0,$count,$buffer,0)
                     }
                     [void]$hash.TransformFinalBlock([byte[]]::new(0),0,0)
                     $manifest.Add($relative,[BitConverter]::ToString($hash.Hash).Replace('-','').ToLowerInvariant())
-                } finally { $hash.Dispose();$output.Dispose();$input.Dispose() }
+                } finally { $hash.Dispose();$output.Dispose();$reader.Dispose() }
             }
             $manifestEntry = $zip.CreateEntry($prefix+'SHA256SUMS.txt',[IO.Compression.CompressionLevel]::Optimal)
             $manifestStream = $manifestEntry.Open()

@@ -21,8 +21,8 @@ if(-not $matches){
     if(-not $AllowStaleBuild){throw $message};Write-Warning $message
 }
 New-Item -ItemType Directory -Path (Join-Path $ProjectRoot 'Saved') -Force | Out-Null
-# Copy only an existing real profile. Activation is never persisted.
-$profileTarget=Join-Path $package 'ImperialWingsSimulator\Saved\Config\RadioProfile.json'
+# Copy only an existing real profile to where packaged builds read it. Activation is never persisted.
+$profileTarget=Join-Path $env:LOCALAPPDATA 'ImperialWingsSimulator\Saved\Config\RadioProfile.json'
 if(-not(Test-Path -LiteralPath $profileTarget)){
     foreach($candidate in @((Join-Path $ProjectRoot 'dist\Windows\ImperialWingsSimulator\Saved\Config\RadioProfile.json'),(Join-Path $ProjectRoot 'Saved\Config\RadioProfile.json'))){
         if(Test-Path -LiteralPath $candidate){

@@ -1,4 +1,4 @@
-param([string]$ProjectRoot=(Split-Path -Parent $PSScriptRoot))
+﻿param([string]$ProjectRoot=(Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference='Stop'
 $sourceRoot=[IO.Path]::GetFullPath($ProjectRoot)
 if(-not(Test-Path -LiteralPath (Join-Path $sourceRoot 'ImperialWingsSimulator.uproject'))){throw '프로젝트 폴더에서 실행해 주세요.'}
