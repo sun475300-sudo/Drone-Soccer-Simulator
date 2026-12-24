@@ -73,6 +73,7 @@
 - [x] safety3 공개 ZIP을 Linux/Wine에서 재검사.
 - [ ] 실물 조종기·실제 Windows PC·화면 검사.
 - [x] main 게임 코드 통합(0.7.15-dev-safety3, 2026-12-24).
+- [x] 골대 테두리를 스친 완전 통과를 득점으로 판정(2026-12-24, [근거](docs/verification.md#goal-judgement)). Unreal 빌드는 남음.
 - [ ] 개발본 0.7.22 공개.
 
 완료 근거: [검증 기록](docs/verification.md#safety3-recheck-20261224).
