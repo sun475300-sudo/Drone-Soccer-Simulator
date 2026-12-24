@@ -118,11 +118,12 @@ std::printf("%d %d %d %d %d %d\n",R.Score(0),R.Score(1),int(R.IsOffside(0)),int(
             rng, p = np.random.default_rng(5), PADS.copy()
             p[:, 2] = 3.0
             flights, aim = [], p.copy()
-            for _ in range(6000):
+            for _ in range(12000):
                 for i in range(10):
                     if np.linalg.norm(aim[i]-p[i]) < 0.1:
                         side = rng.choice([-1, 1])
-                        aim[i] = ([side*rng.choice([5.8, 6.5, 7.2]), *rng.normal([0, 3], 0.05)] if rng.random() < .8
+                        x = rng.choice([5.8, 6.5, 7.2])  # in the ring, or beside it so that some brush the rim
+                        aim[i] = ([side*x, *rng.normal([0, 3], 0.05 if x == 6.5 else 0.1)] if rng.random() < .8
                                   else [side*rng.uniform(0.1, 1), 2, 3])
                 p = p+np.clip(aim-p, -0.25, 0.25)
                 flights.append(p.copy())
