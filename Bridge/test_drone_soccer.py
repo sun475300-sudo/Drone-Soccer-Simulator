@@ -24,8 +24,9 @@ PADS = np.array([[-6.5, y, 0.2] for y in (0, -1.25, -2.5, 1.25, 2.5)]
 class Court:
     """The game's side of the link: a plain autopilot, no contacts, and one aircraft flown by hand."""
 
-    def __init__(self, bridge, person=None):
+    def __init__(self, bridge, person=None, newer=False):
         self.bridge, self.person = bridge, person
+        self.more = {"autonomous": True} if newer else {}  # the released game does not send this
         self.p, self.v = PADS.copy(), np.zeros((10, 3))
         self.time, self.command, self.request, self.last = 0.0, 1, 0, None
 
@@ -39,7 +40,8 @@ class Court:
             "protocol_version": 2, "session_id": "12345678-1234-4234-8234-123456789abc",
             "command_id": self.command, "request_id": self.request, "mode": self.mode, "dt": dt,
             "drones": [dict(id=i, position_m=self.p[i].tolist(), velocity_mps=self.v[i].tolist(),
-                            home_m=(PADS[i]+[0, 0, .05]).tolist(), **more.get(str(i), {})) for i in range(10)]})
+                            home_m=(PADS[i]+[0, 0, .05]).tolist(), **{**self.more, **more.get(str(i), {})})
+                       for i in range(10)]})
         return self.last
 
     def run(self, seconds, each=None):
@@ -157,7 +159,12 @@ class SoccerOverSdacsTests(unittest.TestCase):
         self.assertGreater(court.p[:, 2].min(), 0.8)
 
     def test_a_scoring_team_goes_home_before_it_scores_again(self):
-        court, seen, homes = self.court(), [], []
+        for newer in (False, True):
+            with self.subTest(newer_goal_judgement=newer):
+                self.check_scoring(self.court(newer=newer))
+
+    def check_scoring(self, court):
+        seen, homes = [], []
 
         def watch(answer):
             state = answer["soccer"]

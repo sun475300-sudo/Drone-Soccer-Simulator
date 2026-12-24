@@ -121,7 +121,9 @@ def play(tactics, pace, person, seed, seconds, spacing, trace):
                     if closing > 0:
                         v[i, a] -= n[a]*closing*(1+bounce)/2
                         v[j, a] += n[a]*closing*(1+bounce)/2
-        soccer.referee(old, p, transit, offside, score, penalties)
+        # The stricter judgement of the released game: what counts there counts in newer builds too.
+        # Teams that learned under the newer one dived along the rim and never scored in the released game.
+        soccer.referee(old, p, transit, offside, score, penalties, 0.0, True)
         if tick % 6 == 0 and tick//6 < len(trace):
             trace[tick//6] = p
     return score, penalties, shots, crowded

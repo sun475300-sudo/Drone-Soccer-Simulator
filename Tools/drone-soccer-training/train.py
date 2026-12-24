@@ -2,7 +2,6 @@
 
   python train.py learn  champions.json --minutes 10     start, or continue from the last champion in the file
   python train.py levels champions.json                  turn the champions into Bridge/drone_soccer_levels.py
-  python train.py score  champions.json                  show how each level does against a person-like striker
 
 Needs numpy and numba (pip install -r requirements.txt). Nothing here talks to the game.
 """
