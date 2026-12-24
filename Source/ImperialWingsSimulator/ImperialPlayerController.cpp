@@ -61,6 +61,8 @@ bool AImperialPlayerController::InputKey(const FInputKeyEventArgs& Params)
         if(Params.Event==IE_Pressed)FreshFlightKeys.Add(K);
         else if(Params.Event==IE_Released)FreshFlightKeys.Remove(K);
     }
+    // Opening a panel flushes the held key, so its next repeat would count as a new press and close it again.
+    else if(Params.Event==IE_Repeat)return true;
     return Super::InputKey(Params);
 }
 void AImperialPlayerController::BeginPlay()
