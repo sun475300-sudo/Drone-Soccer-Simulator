@@ -49,8 +49,7 @@
    ```
 
    `codex/topgun-training`의 커밋 `92a233d`만 `main`에 없고 [패치](history/topgun-training-0.7.11.patch)로 보관했다(화면 사진 1장 제외). `ci/windows-oneoff`는 끝난 임시 Windows 시험이다. 릴리스 태그 `v0.7.15-dev-safety3`는 지우지 않는다.
-7. **정식 경기에서 세트 시작 뒤 시동.** 준비 10초 동안 시동이 막히는 것까지만 직접 확인했다.
-8. **실물 조종기, 다른 PC, DPI, 설치 화면** 시험과 [미구현 목록](master-development-plan.md#remaining-priorities).
+7. **실물 조종기, 다른 PC, DPI, 설치 화면** 시험과 [미구현 목록](master-development-plan.md#remaining-priorities).
 
 ## SDACS 드론축구와 학습하는 상대
 
