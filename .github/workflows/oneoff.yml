@@ -1,0 +1,64 @@
+name: One-off Windows check
+on:
+  push:
+    branches: [ci/windows-oneoff]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  soccer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Released game with the new Guidance folder
+        run: |
+          gh release download v0.7.15-dev-safety3 -R sun475300-sudo/Drone-Soccer-Simulator -p ImperialWings-0.7.15-dev-safety3.zip -D D:\dl
+          (Get-FileHash D:\dl\ImperialWings-0.7.15-dev-safety3.zip -Algorithm SHA256).Hash
+          gh run download 51546982163 -R sun475300-sudo/Drone-Soccer-Simulator -n Guidance-Windows -D D:\addon
+          tar -xf D:\dl\ImperialWings-0.7.15-dev-safety3.zip -C D:\dl
+          Get-ChildItem D:\dl | Select-Object Name
+          $from = (Get-ChildItem D:\dl -Directory | Select-Object -First 1).FullName
+          $folder = 'D:\' + (-join [char[]](0xACF5,0xAC1C,0xD310)) + ' ' + (-join [char[]](0xC2DC,0xD5D8))
+          New-Item -ItemType Directory $folder | Out-Null
+          Move-Item $from "$folder\Imperial Wings"
+          $root = "$folder\Imperial Wings"
+          Rename-Item "$root\Guidance" Guidance_old
+          Copy-Item D:\addon\Guidance "$root\Guidance" -Recurse
+      - name: Launcher
+        run: |
+          $root = 'D:\' + (-join [char[]](0xACF5,0xAC1C,0xD310)) + ' ' + (-join [char[]](0xC2DC,0xD5D8)) + '\Imperial Wings'
+          Write-Host (Test-Path $root) ((Split-Path $root).Length)
+          $p = Start-Process "$root\ImperialWingsLauncher.exe" -ArgumentList '--inspect','D:\inspect.json' -Wait -PassThru
+          Write-Host "inspect exit $($p.ExitCode)"; Get-Content D:\inspect.json
+          $p = Start-Process "$root\ImperialWingsLauncher.exe" -ArgumentList '--data-dir','D:\launchdata','--engine-user-dir','D:\launchuser' -PassThru
+          Start-Sleep 40
+          Get-Process | Where-Object { $_.ProcessName -match 'Imperial' } | Select-Object ProcessName, Id, StartTime | Format-Table
+          Get-ChildItem D:\launchdata -Recurse -Include guidance-ready.json, launcher.log | ForEach-Object { $_.Name; Get-Content $_.FullName -Encoding UTF8 | ForEach-Object { $_.Substring(0, [Math]::Min(500, $_.Length)) } }
+          Get-Process | Where-Object { $_.ProcessName -match 'Imperial' } | Stop-Process -Force
+          Start-Sleep 3
+      - name: One full set at real speed
+        run: |
+          $root = 'D:\' + (-join [char[]](0xACF5,0xAC1C,0xD310)) + ' ' + (-join [char[]](0xC2DC,0xD5D8)) + '\Imperial Wings'
+          Write-Host (Test-Path $root) ((Split-Path $root).Length)
+          $env:LOCALAPPDATA = 'D:\localapp'
+          Start-Process "$root\Guidance\ImperialGuidance.exe" -ArgumentList '--port','28914','--ready-file','D:\ready.json','--test-lifetime','480' -WindowStyle Hidden
+          Start-Sleep 5
+          $exe = "$root\Windows\ImperialWingsSimulator\Binaries\Win64\ImperialWingsSimulator-Win64-Shipping.exe"
+          Start-Process $exe -ArgumentList '-nullrhi','-nosound','-nosplash','-ImperialNoWelcome','-ImperialLanguage=ko','-ImperialDataDir=D:\gamedata','-ImperialBridgeUrl=http://127.0.0.1:28916','-ImperialDemo'
+          python oneoff\watch.py 28916 http://127.0.0.1:28914 335 match.jsonl
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: match
+          path: match.jsonl
+          retention-days: 5
