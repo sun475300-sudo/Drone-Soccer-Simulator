@@ -1,0 +1,51 @@
+# Checks that need neither Unreal Engine nor a packaged game.
+name: Tests
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: sun475300-sudo/swarm-drone-atc
+          path: Saved/swarm-drone-atc
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native cores and Python tools
+        run: |
+          bash Tests/run-native-core-tests.sh
+          for name in ai-result-comparison cage-geometry flight-session windows-scripts; do python Tests/test-$name.py; done
+      - name: SDACS guidance bridge
+        env:
+          SDACS_REPO: ${{ github.workspace }}/Saved/swarm-drone-atc
+        run: |
+          pip install -r Bridge/requirements.txt
+          python Bridge/test_sdacs_bridge.py
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: MSVC unit tests
+        run: |
+          foreach ($test in Get-ChildItem Tests\run-*-tests.ps1 | Where-Object { Select-String -LiteralPath $_.FullName -Pattern vswhere -Quiet }) {
+            Write-Output "::group::$($test.Name)"; & $test.FullName; Write-Output '::endgroup::'
+          }
+      - name: Launcher and source ZIP
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/out:$env:RUNNER_TEMP\launcher.exe" Scripts\PortableLauncher.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & .\Tests\package-source.ps1 -OutputPath "$env:RUNNER_TEMP\source.zip"
