@@ -433,7 +433,7 @@ void ASoccerDronePawn::SetEquipmentInspection(bool bEnabled)
     if(bEnabled&&IsArmed())return;
     bEquipmentInspection=bEnabled;
     for(auto* Part:{CageRods.Get(),CageJoints.Get(),CageClips.Get(),GuardScuffs.Get(),EquatorFrame.Get(),TeamLedElements.Get(),RoleLedElements.Get(),FrontLedElements.Get(),RearLedElements.Get()})Part->SetVisibility(!bEnabled);
-    RoleTagPlate->SetVisibility(!bEnabled);RoleTagLetter->SetVisibility(!bEnabled);
+    UpdateRoleTag();
 }
 
 void ASoccerDronePawn::SetupPlayerInputComponent(UInputComponent* IC)
@@ -728,7 +728,7 @@ void ASoccerDronePawn::SetRoleColor(FLinearColor Color)
 void ASoccerDronePawn::UpdateRoleTag()
 {
     if (!RoleTagPlate || !RoleTagLetter) return;
-    const bool bRequiresTag = PlayerRole <= 1;
+    const bool bRequiresTag = PlayerRole <= 1 && !bEquipmentInspection;
     RoleTagPlate->SetVisibility(bRequiresTag);
     RoleTagLetter->SetVisibility(bRequiresTag);
     RoleTagLetter->SetText(FText::FromString(PlayerRole == 0 ? TEXT("S") : TEXT("G")));
