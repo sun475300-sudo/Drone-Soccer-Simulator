@@ -18,7 +18,7 @@ def main():
     args=parser.parse_args()
     output=ROOT/'Saved/Verification'/('render-autonomy-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f'))
     output.mkdir(parents=True)
-    bridge=GuidanceBridge(args.repo)
+    bridge=GuidanceBridge(args.repo,play='patrol')
     server=ThreadingHTTPServer(('127.0.0.1',0),make_handler(bridge));server.daemon_threads=True
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     command=[args.executable,'-RenderOffscreen','-windowed','-ResX=1600','-ResY=1000','-ForceRes','-nosound','-unattended','-NoScreenMessages',

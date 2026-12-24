@@ -27,8 +27,10 @@ jobs:
         env:
           SDACS_REPO: ${{ github.workspace }}/Saved/swarm-drone-atc
         run: |
-          pip install -r Bridge/requirements.txt
+          pip install -r Bridge/requirements.txt -r Tools/drone-soccer-training/requirements.txt
           python Bridge/test_sdacs_bridge.py
+          python Bridge/test_drone_soccer.py
+          python Tools/drone-soccer-training/test_practice.py
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -52,3 +54,36 @@ jobs:
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/out:$env:RUNNER_TEMP\launcher.exe" Scripts\PortableLauncher.cs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\Tests\package-source.ps1 -OutputPath "$env:RUNNER_TEMP\source.zip"
+  guidance:
+    # The Windows guidance program that AUTO talks to. It needs no Unreal, so a newer one can replace the
+    # Guidance folder of an older portable game.
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          git clone --quiet https://github.com/sun475300-sudo/swarm-drone-atc.git Saved\swarm-drone-atc
+          python -m pip install --quiet -r Bridge\requirements.txt -r Bridge\requirements-portable-build.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python Scripts\make-portable.py --guidance-only --repo Saved\swarm-drone-atc --output Saved\guidance
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Rename-Item Saved\guidance\frozen\ImperialGuidance Guidance
+      - name: Start it once
+        run: |
+          & Saved\guidance\frozen\Guidance\ImperialGuidance.exe --ready-file ready.json --test-lifetime 3
+          $ready = Get-Content ready.json -Raw | ConvertFrom-Json
+          if ($ready.play -ne 'soccer' -or $ready.rival_levels -lt 2) { throw 'unexpected guidance program' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Guidance-Windows
+          path: Saved/guidance/frozen
+          retention-days: 30

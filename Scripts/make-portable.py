@@ -82,18 +82,8 @@ def bundle_feedback_form(source, output):
     return dict(path=destination.name, sha256=expected)
 
 
-def make(args):
-    package=args.package.resolve()
-    output=args.output.resolve()
-    repo=args.repo.resolve()
-    if output.exists():
-        raise ValueError('Release destination already exists; choose a new directory')
-    if not (package/'ImperialWingsSimulator.exe').is_file():
-        raise ValueError('Package the Unreal game first')
-    identity=validated_package_identity(package,ROOT)
-    feedback_source=ROOT/'docs'/'feedback-form.html'
-    if not feedback_source.is_file():
-        raise ValueError('Reviewed standalone feedback form is missing')
+def freeze_guidance(repo,work):
+    """Build work/frozen/ImperialGuidance, the guidance program with the reviewed upstream source inside."""
     origin=subprocess.check_output(['git','-C',str(repo),'remote','get-url','origin'],text=True).strip()
     commit=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
     if origin!='https://github.com/sun475300-sudo/swarm-drone-atc.git':
@@ -101,7 +91,6 @@ def make(args):
     tracked=['simulation/apf_engine/apf.py','LICENSE']
     if subprocess.check_output(['git','-C',str(repo),'status','--porcelain','--',*tracked],text=True).strip():
         raise ValueError('Upstream APF or licence has local changes; do not label it as a reviewed commit')
-    work=ROOT/'Saved'/'PortableBuild'/output.name
     work.mkdir(parents=True,exist_ok=False)
     upstream=work/'upstream'
     for relative in tracked:
@@ -114,6 +103,23 @@ def make(args):
                     '--specpath',str(work),'--paths',str(ROOT/'Bridge'),
                     '--add-data',str(upstream)+os.pathsep+'upstream','--copy-metadata','numpy',
                     str(ROOT/'Bridge'/'portable_bridge.py')],check=True)
+    return provenance
+
+
+def make(args):
+    package=args.package.resolve()
+    output=args.output.resolve()
+    repo=args.repo.resolve()
+    if output.exists():
+        raise ValueError('Release destination already exists; choose a new directory')
+    if not (package/'ImperialWingsSimulator.exe').is_file():
+        raise ValueError('Package the Unreal game first')
+    identity=validated_package_identity(package,ROOT)
+    feedback_source=ROOT/'docs'/'feedback-form.html'
+    if not feedback_source.is_file():
+        raise ValueError('Reviewed standalone feedback form is missing')
+    work=ROOT/'Saved'/'PortableBuild'/output.name
+    provenance=freeze_guidance(repo,work)
     output.mkdir(parents=True)
     def ignored(directory,names):
         return [name for name in names if name in {'Saved','Intermediate','DerivedDataCache'} or name.startswith('Manifest_') or Path(name).suffix.lower() in {'.pdb','.exp','.lib','.log','.target'}]
@@ -161,8 +167,15 @@ def make(args):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--package',type=Path,required=True)
+    parser.add_argument('--package',type=Path)
     parser.add_argument('--repo',type=Path,required=True)
-    parser.add_argument('--engine',type=Path,required=True)
+    parser.add_argument('--engine',type=Path)
     parser.add_argument('--output',type=Path,required=True)
-    make(parser.parse_args())
+    parser.add_argument('--guidance-only',action='store_true',help='build only the guidance program, without a packaged game')
+    options=parser.parse_args()
+    if options.guidance_only:
+        freeze_guidance(options.repo.resolve(),options.output.resolve())
+    elif options.package is None or options.engine is None:
+        parser.error('--package and --engine are required for a full release')
+    else:
+        make(options)

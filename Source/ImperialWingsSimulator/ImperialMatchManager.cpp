@@ -262,7 +262,7 @@ void AImperialMatchManager::RequestGuidance()
     O->SetNumberField(TEXT("request_id"),static_cast<double>(Ticket.Request));
     O->SetStringField(TEXT("mode"),GuidanceMode());
     TArray<TSharedPtr<FJsonValue>> List;
-    for(int32 I=0;I<Drones.Num();++I){auto D=MakeShared<FJsonObject>();D->SetNumberField(TEXT("id"),I);D->SetArrayField(TEXT("position_m"),JsonVector(Drones[I]->GetActorLocation()/100.));D->SetArrayField(TEXT("velocity_mps"),JsonVector(Drones[I]->GetBodyMesh()->GetPhysicsLinearVelocity()/100.));D->SetArrayField(TEXT("home_m"),JsonVector(Homes[I]/100.));List.Add(MakeShared<FJsonValueObject>(D));}
+    for(int32 I=0;I<Drones.Num();++I){auto D=MakeShared<FJsonObject>();D->SetNumberField(TEXT("id"),I);D->SetArrayField(TEXT("position_m"),JsonVector(Drones[I]->GetActorLocation()/100.));D->SetArrayField(TEXT("velocity_mps"),JsonVector(Drones[I]->GetBodyMesh()->GetPhysicsLinearVelocity()/100.));D->SetArrayField(TEXT("home_m"),JsonVector(Homes[I]/100.));D->SetBoolField(TEXT("autonomous"),Drones[I]->IsAutonomousEnabled());List.Add(MakeShared<FJsonValueObject>(D));}
     O->SetArrayField(TEXT("drones"),List);FString Body;auto Writer=TJsonWriterFactory<>::Create(&Body);FJsonSerializer::Serialize(O,Writer);
     auto R=FHttpModule::Get().CreateRequest();R->SetURL(GuidanceUrl+TEXT("/step"));R->SetVerb(TEXT("POST"));R->SetTimeout(1.f);R->SetHeader(TEXT("Content-Type"),TEXT("application/json"));R->SetContentAsString(Body);R->OnProcessRequestComplete().BindUObject(this,&AImperialMatchManager::OnGuidance,Ticket);
     PendingGuidance=R;bRequestPending=R->ProcessRequest();LastRequestWallTime=Now;
@@ -286,6 +286,7 @@ void AImperialMatchManager::OnGuidance(FHttpRequestPtr Request,FHttpResponsePtr 
     for(auto T:*Targets){if(!T.IsValid()||T->Type!=EJson::Object)return;auto D=T->AsObject();double Number=0;if(!D.IsValid()||!D->TryGetNumberField(TEXT("id"),Number)||!FMath::IsFinite(Number)||Number<0||Number>=Drones.Num()||Number!=FMath::FloorToDouble(Number))return;const int32 Id=static_cast<int32>(Number);if(Seen.Contains(Id))return;FVector V;if(!ReadVector(D,TEXT("target_m"),V)||FMath::Abs(V.X)>7.8||FMath::Abs(V.Y)>3.3||V.Z<.24||V.Z>4.3)return;Goals[Id]=V*100;Seen.Add(Id);}
     bool WasConnected=bConnected;bConnected=true;LastResponse=FPlatformTime::Seconds();O->TryGetStringField(TEXT("source_commit"),SourceCommit);
     if(!WasConnected)Log(TEXT("SDACS upstream APF connected. Session and command verified."));
+    FString Announcement;if(O->TryGetStringField(TEXT("notice"),Announcement))Log(Announcement);
     if(IsAutonomyAllowed()&&(Mode==EImperialMode::Mission||Mode==EImperialMode::Returning))for(int32 I=0;I<Drones.Num();++I)if(Drones[I]->IsAutonomousEnabled())Drones[I]->SetAutonomousTarget(Goals[I]);
 }
 void AImperialMatchManager::UpdateScoring()

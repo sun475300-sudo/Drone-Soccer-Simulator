@@ -36,7 +36,7 @@ def main():
                 with (output/'planner-trace.jsonl').open('a',encoding='utf-8') as trace:
                     trace.write(json.dumps({'request':payload,'response':response})+'\n')
             return response
-    bridge=TrackingBridge(args.repo)
+    bridge=TrackingBridge(args.repo,play='patrol')
     handler=make_handler(bridge)
     failure_until=0
     class OutageHandler(handler):

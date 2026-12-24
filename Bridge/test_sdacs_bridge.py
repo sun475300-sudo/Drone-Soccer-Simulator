@@ -33,7 +33,7 @@ class BridgeTests(unittest.TestCase):
         repo = pathlib.Path(os.environ.get("SDACS_REPO", str(default_repo)))
         if not (repo/"simulation/apf_engine/apf.py").is_file():
             raise RuntimeError("Set SDACS_REPO to the upstream swarm-drone-atc clone before running bridge tests.")
-        cls.bridge = GuidanceBridge(str(repo))
+        cls.bridge = GuidanceBridge(str(repo), play="patrol")
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(cls.bridge))
         cls.server.daemon_threads = True
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)

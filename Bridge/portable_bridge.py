@@ -7,7 +7,7 @@ import sys
 import threading
 import time
 from http.server import ThreadingHTTPServer
-from sdacs_bridge import GuidanceBridge, make_handler
+from sdacs_bridge import GuidanceBridge, default_memory, make_handler
 
 
 def main():
@@ -18,7 +18,7 @@ def main():
     parser.add_argument('--test-lifetime', type=float, default=0)
     args = parser.parse_args()
     root = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent)) / 'upstream'
-    bridge = GuidanceBridge(root, bundled=True)
+    bridge = GuidanceBridge(root, bundled=True, memory=default_memory())
     server = ThreadingHTTPServer(('127.0.0.1', args.port), make_handler(bridge))
     server.daemon_threads = True
     port = server.server_address[1]
