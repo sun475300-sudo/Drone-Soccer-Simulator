@@ -2,7 +2,7 @@ name: Drone Soccer Lab Windows Preview
 on:
   push:
     branches: ['video-review/2026-11-15']
-    paths: ['tools/drone-soccer-lab/**', '.github/workflows/drone-soccer-lab.yml']
+    paths: ['Tools/drone-soccer-lab/**', '.github/workflows/drone-soccer-lab.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: tools/drone-soccer-lab
+        working-directory: Tools/drone-soccer-lab
     steps:
       - uses: actions/checkout@v7
         with:
