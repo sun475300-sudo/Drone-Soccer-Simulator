@@ -22,7 +22,7 @@
 
 위에서부터 중요한 순서다.
 
-1. <a id="goal-judgement"></a>**골 판정 고치기(사용자 확인 필요).** 골대를 완전히 통과한 공의 절반이 골로 세어지지 않는다. 실제 게임 기록에서 통과 49번 중 25번만 득점했다([근거](verification.md#sdacs-soccer-20261224)). 원인은 `DroneSoccerRules.cpp`의 `ProcessMotion`이 골대 앞뒤 0.28 m 구간 전체에서 중심 0.10 m 안쪽을 요구하는 것이다.
+1. <a id="goal-judgement"></a>**골 판정 고치기(사용자 확인 필요).** 골대를 완전히 통과한 공의 절반이 골로 세어지지 않는다. 실제 게임에서 날린 기록 세 개를 보면 통과 49번 중 25번만 득점으로 판정됐다([근거](verification.md#sdacs-soccer-20261224)). 원인은 `DroneSoccerRules.cpp`의 `ProcessMotion`이 골대 앞뒤 0.28 m 구간 전체에서 중심 0.10 m 안쪽을 요구하는 것이다.
    - 제안: `ClearSegment` 검사를 골대 두께 구간(±`GoalThickness/2`)에만 하고 여유를 0.11 m로 둔다. 같은 기록에서 49번이 모두 득점이 된다. 통과 완료 조건(공 전체가 뒤로 빠져나감)과 자기 골대 역진입 반칙은 그대로 둔다.
    - 함께 바꿀 곳: `Tests/soccer_rules_tests.cpp`의 `TestRolesAndEdges`, `Bridge/drone_soccer.py`의 `referee()`(심판 비교 시험이 차이를 잡는다), `docs/rules-sources-2026.md`의 "보수적으로 무효 처리" 문장.
    - 판정이 바뀌면 학습 결과도 달라지므로 [학습](#학습-이어서-하기)을 이어서 하고 단계를 새로 만든다.
