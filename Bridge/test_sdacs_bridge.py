@@ -123,6 +123,9 @@ class BridgeTests(unittest.TestCase):
             send("hold", command, [x, *middle[1:]])
             held = self.bridge.sessions[payload["session_id"]].hold_positions[0]
             self.assertAlmostEqual(float(held[0]), x)
+        # RESET returns aircraft to their pads, so the next AUTO starts with a new climb.
+        relaunched = send("mission", 6, drone["home_m"])
+        self.assertEqual((relaunched["stage"], relaunched["waypoint"]), ("takeoff", 0))
 
     def test_new_command_continues_an_unfinished_climb_in_place(self):
         payload = self.versioned()
