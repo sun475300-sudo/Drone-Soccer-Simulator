@@ -40,3 +40,32 @@ Takeoff first climbs vertically below the goal body's bottom, before crossing th
 Keyboard and native USB manual control are local to Unreal. Official match mode is manual LOS; APF guidance is available only in Practice. A stale bridge link stops new mission guidance and requests local hold; it does not create synthetic telemetry or teleport actors. Telemetry speed includes vertical motion.
 
 The upstream full outdoor simulator uses kilometre-scale ATC geometry and a60m cruise. Its demo FastAPI telemetry contains synthetic sine-wave positions. Neither is substituted for indoor soccer-body physics or reported as actual flight state here.
+
+<a id="drone-soccer"></a>
+## Drone soccer
+
+In `mission` mode the bridge plays one FIDA Class 40 practice set (`--play soccer`, the default). `--play patrol` keeps the earlier formation drill, which the swarm tests still use. With fewer than ten aircraft the drill runs as well.
+
+| Part | Where |
+|---|---|
+| Referee, roles, set clock, opponent memory | `Bridge/drone_soccer.py` |
+| Learned opponents, weakest first | `Bridge/drone_soccer_levels.py` (generated) |
+| Team spacing from the upstream potential field | `GuidanceBridge.potential_field` |
+| Practice court and learning | `Tools/drone-soccer-training/` |
+
+- **Rules.** The bridge judges goals, offside and penalties itself, because the game does not send them. `RefereeTests.test_agrees_with_the_game_referee` compares it with `DroneSoccerRules.cpp` over 6000 random steps. The score on the HUD is still the game's own.
+- **SDACS.** Team mates are kept apart by the upstream `batch_compute_forces`. Opponents may touch: blocking is part of the sport. While a striker shoots, its team mates give way to it. During take-off and on the pads the field is off, because neighbouring pads are closer than its range.
+- **A person in the set.** Builds after 0.7.15 send `autonomous` for every aircraft. The released build does not, so the bridge takes an aircraft that is not hovering above its pad at kick-off for a hand-flown one. The person's team mates play at the middle level; only the opponents change level. A set broken off after a minute counts too.
+- **Memory.** `%LOCALAPPDATA%\ImperialWingsSimulator\Saved\soccer-rival.json`, or `--memory <file>`. Delete it to start again at level 3.
+
+### How the teams learn
+
+`practice.py` is a court without graphics. Its autopilot copies the game's position controller, and its two lags were fitted to 17.7 s of telemetry from the released game (`measured-flight.json`). `train.py` changes 25 numbers of a team, plays sets against earlier champions and person-like strikers, keeps what scored better (CMA-ES), and accepts a new champion only when it beats the last four. `levels` then picks eleven evenly spaced opponents.
+
+```text
+pip install -r Tools/drone-soccer-training/requirements.txt
+python Tools/drone-soccer-training/train.py learn  Tools/drone-soccer-training/champions.json --minutes 60
+python Tools/drone-soccer-training/train.py levels Tools/drone-soccer-training/champions.json
+```
+
+The practice court is a model of this simulator, not of a real aircraft. Person-like strikers are invented flying habits, not recordings of people.

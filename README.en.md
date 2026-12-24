@@ -67,6 +67,20 @@ Calibrate again when the PC or controller changes. The [illustrated guide](https
 
 You can compare two saved results from the AI settings. Results with different conditions are not compared; see the [comparison guide](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.15-dev-safety3/docs/ai-result-comparison.md) (Korean). Official 5v5 matches are flown manually.
 
+## SDACS 5v5 drone soccer
+
+`AUTO` (Enter) lets [SDACS](https://github.com/sun475300-sudo/swarm-drone-atc) fly all ten aircraft by drone soccer rules: ten seconds on the pads, three minutes of play, then a landing. It is a practice feature; official matches stay manual.
+
+**You can fly one of them.**
+
+1. Press `AUTO`, then `Space` within ten seconds. Only the selected aircraft becomes manual. Do this on the pad, because in the air it stops the motors.
+2. Keep the throttle at its lowest point and press `Space` again to arm.
+3. After the set press `RESET` and `AUTO` for the next one.
+
+The opponents taught themselves by playing each other and have eleven levels. After a set you win they come back one level stronger, after a loss one weaker, and two levels when the margin is above three goals. The level is remembered between sessions.
+
+This is in the `main` source, not yet in the public v0.7.15-dev-safety3. See [the SDACS document](docs/sdacs-integration.md#drone-soccer) for how they learn.
+
 ## Video review tools
 
 Two separate 0.1.0 previews open match videos on your PC and record aircraft positions and events. They run apart from the simulator, and a person has to check the tracking.
