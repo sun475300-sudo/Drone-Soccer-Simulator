@@ -101,6 +101,39 @@ class BridgeTests(unittest.TestCase):
         returned=self.post("/step",self.versioned("return",command=3,request=5))
         self.assertEqual(returned["command_id"],3)
 
+    def test_versioned_hold_resume_keeps_the_current_leg(self):
+        # The game sends a new command_id for every AUTO, HOLD and RETURN press.
+        payload = self.versioned()
+        drone = payload["drones"][0]
+        route = self.bridge._route(0, np.array(drone["home_m"]))
+        requests = iter(range(1, 99))
+        def send(mode, command, position):
+            drone["position_m"] = [float(v) for v in position]
+            payload.update(mode=mode, command_id=command, request_id=next(requests))
+            return self.post("/step", payload)["targets"][0]
+        send("mission", 1, route[0])
+        middle = [0.0, route[2][1], route[2][2]]
+        send("mission", 1, route[1])
+        self.assertEqual(send("mission", 1, middle)["waypoint"], 2)
+        self.assertEqual(send("hold", 2, middle)["stage"], "hold")
+        resumed = send("mission", 3, middle)
+        self.assertEqual((resumed["stage"], resumed["waypoint"]), ("patrol", 2))
+        # A second HOLD holds the newest pose, not the one from the first press.
+        for command, x in ((4, 0.5), (5, 1.0)):
+            send("hold", command, [x, *middle[1:]])
+            held = self.bridge.sessions[payload["session_id"]].hold_positions[0]
+            self.assertAlmostEqual(float(held[0]), x)
+
+    def test_new_command_continues_an_unfinished_climb_in_place(self):
+        payload = self.versioned()
+        drone = payload["drones"][0]
+        self.post("/step", payload)
+        drone["position_m"] = [0.0, 0.0, 1.0]  # Flown away by hand before AUTO is pressed again.
+        payload.update(command_id=2, request_id=2)
+        target = self.post("/step", payload)["targets"][0]
+        self.assertEqual(target["stage"], "takeoff")
+        self.assertAlmostEqual(target["target_m"][0], 0.0, places=1)
+
     def test_versioned_sessions_and_invalid_envelopes(self):
         first=self.versioned()
         self.post("/step",first)

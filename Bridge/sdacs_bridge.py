@@ -250,7 +250,10 @@ class GuidanceBridge:
             if generation == state.generation and state.mode is not None and state.mode != mode:
                 raise StaleCommandError("mode change requires a new command_id")
             if generation > state.generation:
-                state = PlannerSession()
+                # Capture HOLD/RETURN poses and an unfinished climb afresh, but keep
+                # an airborne aircraft on its current patrol leg.
+                state.mode = None
+                state.takeoff_origins.clear()
                 state.generation = generation
             state.last_request = sequence
             self.sessions[session_id] = state
