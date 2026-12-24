@@ -392,6 +392,10 @@ class GuidanceBridge:
                 horizontal = float(np.linalg.norm(position[:2]-home[:2]))
                 stage = plan.return_stages.setdefault(drone_id, "return-land" if horizontal < 0.65 else "return-altitude")
                 corridor_height = 1.0 if drone_id < 5 else 2.2
+                if stage == "return-land" and horizontal > 0.9:
+                    # Pushed off its pad. Landed neighbours would keep it away at this height: come round again.
+                    stage = "return-altitude"
+                    plan.return_anchors[drone_id] = position.copy()
                 if stage == "return-altitude":
                     anchor = plan.return_anchors.setdefault(drone_id, position.copy())
                     goals[str(drone_id)] = np.array([anchor[0], anchor[1], corridor_height])

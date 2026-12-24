@@ -60,10 +60,10 @@ class Court:
 
 
 class RefereeTests(unittest.TestCase):
-    def judge(self, steps):
+    def judge(self, steps, released=False):
         transit, offside, score, penalties = np.zeros((10, 2, 2), int), *(np.zeros(2, int) for _ in range(3))
         for before, after in zip(steps, steps[1:]):
-            soccer.referee(before, after, transit, offside, score, penalties)
+            soccer.referee(before, after, transit, offside, score, penalties, released=released)
         return score.tolist(), offside.tolist(), penalties.tolist()
 
     def path(self, drone, xs, y=0.0, z=3.0):
@@ -80,6 +80,14 @@ class RefereeTests(unittest.TestCase):
         self.assertEqual(self.judge(self.path(1, [6.0, 6.5, 7.0])), ([0, 0], [0, 0], [0, 0]))
         self.assertEqual(self.judge(self.path(0, [6.0, 6.7])), ([0, 0], [0, 0], [0, 0]))
         self.assertEqual(self.judge(self.path(0, [6.0, 6.5, 7.0], y=0.12)), ([0, 0], [0, 0], [0, 0]))
+
+    def test_a_ball_that_slides_over_the_rim_counts_except_in_the_released_game(self):
+        steps = []
+        for x, y in ((6.1, .4), (6.23, .27), (6.38, .12), (6.43, .09), (6.5, .05), (6.7, .03), (6.9, .2)):
+            steps += self.path(0, [x], y=y)
+        self.assertEqual(self.judge(steps), ([1, 0], [1, 0], [0, 0]))
+        self.assertEqual(self.judge(steps, released=True), ([0, 0], [0, 0], [0, 0]))
+        self.assertEqual(self.judge(self.path(0, [6.1, 6.9], y=0.8))[0], [0, 0])
 
     def test_the_team_stays_offside_until_everyone_is_home(self):
         there, back = self.path(0, [6.0, 7.0]), self.path(0, [7.0, 3.0, 0.1, -0.1, -0.3], y=2.0)
@@ -246,6 +254,21 @@ class SoccerOverSdacsTests(unittest.TestCase):
             court.press("mission")
             court.run(1)
             self.assertEqual(self.memory.exists(), bool(sets))
+
+    def test_an_aircraft_pushed_off_its_pad_while_landing_goes_round_and_lands_again(self):
+        court = self.court()
+        court.run(10+15+180+50)
+        for press in (None, "return"):  # after a set, and with the RETURN button
+            if press:
+                court.press(press)
+                court.run(1)
+            court.p[9], court.v[9] = [7.4, -1.0, 0.45], 0  # measured on Windows: behind its parked neighbours
+            for plan in [*court.bridge.sessions.values()]:
+                plan.return_stages[9] = "return-land"
+                if plan.soccer:
+                    plan.soccer.parked.discard(9)
+            court.run(60)
+            self.assertLess(np.linalg.norm(court.p[9]-PADS[9]), 0.35)
 
     def test_the_next_set_starts_even_if_the_person_landed_elsewhere(self):
         court = self.court(person=(0, lambda t: [-6.5, 0, 0.2] if t < 16 else [1, 1, 0.2]))

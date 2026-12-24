@@ -27,8 +27,11 @@ Tactics = namedtuple("Tactics", (
     "grip damp"))                                                             # how hard each one steers
 
 
-def referee(before, after, transit, offside, score, penalties, slack=0.0):
-    """MatchRules::Update for fixed goals. Changes transit, offside, score and penalties in place."""
+def referee(before, after, transit, offside, score, penalties, slack=0.0, released=False):
+    """MatchRules::Update for fixed goals. Changes transit, offside, score and penalties in place.
+
+    released judges like v0.7.15-dev-safety3, which missed goals that touched the rim first.
+    """
     for i in range(10):
         for attacking in range(2):
             sign = 1.0-2.0*attacking
@@ -44,12 +47,7 @@ def referee(before, after, transit, offside, score, penalties, slack=0.0):
             direction = transit[i, attacking, 0]
             if direction == 0:
                 continue
-            if abs(b-a) < 1e-9:
-                clear = _fits(before[i], after[i], 0.0, slack) and _fits(before[i], after[i], 1.0, slack)
-            else:
-                clear = (_fits(before[i], after[i], (-PASSAGE-a)/(b-a), slack)
-                         and _fits(before[i], after[i], (PASSAGE-a)/(b-a), slack))
-            if not clear:
+            if not _clear(before[i], after[i], a, b, slack, released):
                 transit[i, attacking, 1] = 0
             if direction*b >= PASSAGE:
                 if transit[i, attacking, 1] and not own_ring and i % 5 == 0 and abs(b-a) > 1e-9:
@@ -71,6 +69,16 @@ def referee(before, after, transit, offside, score, penalties, slack=0.0):
                     home = False
             if home:
                 offside[team] = 0
+
+
+def _clear(before, after, a, b, slack, released):
+    """The ball fits the opening wherever this movement is inside the hoop. a, b: distances past its middle."""
+    reach, slack = (PASSAGE, slack) if released else (PASSAGE-BALL, slack+0.01)
+    if max(a, b) < -reach or min(a, b) > reach:
+        return True
+    if abs(b-a) < 1e-9:
+        return _fits(before, after, 0.0, slack) and _fits(before, after, 1.0, slack)
+    return _fits(before, after, (-reach-a)/(b-a), slack) and _fits(before, after, (reach-a)/(b-a), slack)
 
 
 def _fits(before, after, t, slack):
@@ -231,7 +239,8 @@ class SoccerSet:
             if self.before is not None:
                 # Ten samples a second blur the edge of the opening. Counting a near miss as a passage only
                 # sends the team home once too often, while the opposite could earn it a penalty.
-                referee(self.before, p, self.transit, self.offside, self.score, self.penalties, 0.03)
+                # Only builds that say who flies by hand also have the newer goal judgement.
+                referee(self.before, p, self.transit, self.offside, self.score, self.penalties, 0.03, by_hand is None)
             decide(p, v, self.offside, self.stage, self.clock, self.side, tactics, dt,
                    self.goal, self.speed, self.avoid)
             self.speed *= np.repeat(pace, 5)

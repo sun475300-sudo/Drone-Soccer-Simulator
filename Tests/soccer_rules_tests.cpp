@@ -51,12 +51,25 @@ void TestFullPassAndBounce()
 }
 void TestRolesAndEdges()
 {
-    for(double y:{0.0,.099,.1,.101,.3})
+    // A cage that rubs along the rim is still inside; one that would have to cut through it is not.
+    for(double y:{0.0,.099,.1,.109,.111,.3})
     {
         MatchRules m;auto p=Homes();At(m,p,0,6.1,y);At(m,p,0,6.9,y);
-        Check(m.Score(0)==(y<.1?1:0),"Sphere clearance or edge-grazing decision incorrect");
+        Check(m.Score(0)==(y<.11?1:0),"Sphere clearance or edge-grazing decision incorrect");
     }
-    MatchRules m;auto p=Homes();At(m,p,0,6.1,0,3.101);At(m,p,0,6.9,0,3.101);
+    {
+        // Recorded in the released game: the ball bumps the front of the hoop, slides in and leaves at the back.
+        MatchRules m;auto p=Homes();
+        for(const auto& step:{Vec3{6.1,.40,3},Vec3{6.23,.27,3},Vec3{6.38,.12,3},Vec3{6.43,.09,3},Vec3{6.5,.05,3},Vec3{6.7,.03,3},Vec3{6.9,.2,3}})
+            At(m,p,0,step.x,step.y,step.z);
+        Check(m.Score(0)==1&&m.IsOffside(0),"A whole ball that slid over the rim into the hoop was not counted");
+        m.Reset();p=Homes();
+        for(const auto& step:{Vec3{6.1,.40,3},Vec3{6.23,.27,3},Vec3{6.38,.12,3},Vec3{6.1,.3,3}})At(m,p,0,step.x,step.y,step.z);
+        Check(m.Score(0)==0&&!m.IsOffside(0),"A ball that bounced off the front of the hoop scored");
+        m.Reset();p=Homes();At(m,p,0,6.1,.8);At(m,p,0,6.9,.8);
+        Check(m.Score(0)==0&&!m.IsOffside(0),"Flying past beside the hoop scored");
+    }
+    MatchRules m;auto p=Homes();At(m,p,0,6.1,0,3.12);At(m,p,0,6.9,0,3.12);
     Check(m.Score(0)==0,"Vertical ball surface intersected hoop but still scored");
     m.Reset();p=Homes();At(m,p,1,6.1);At(m,p,1,6.9);
     Check(m.Score(0)==0&&!m.IsOffside(0),"Non-striker scored or created striker offside");

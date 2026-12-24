@@ -18,18 +18,22 @@ double RadialSquared(Vec3 p)
     const double z=p.z-RuleProfileFIDA40::GoalHeight;
     return p.y*p.y+z*z;
 }
-bool Fits(Vec3 p)
+bool Fits(Vec3 p,double allowance=0)
 {
-    const double clearance=RuleProfileFIDA40::GoalInnerRadius-RuleProfileFIDA40::BallRadius;
+    const double clearance=RuleProfileFIDA40::GoalInnerRadius-RuleProfileFIDA40::BallRadius+allowance;
     return RadialSquared(p)<clearance*clearance-Epsilon;
 }
-bool ClearSegment(Vec3 from,Vec3 to,double a,double b,double extent)
+// The whole ball goes through the opening if it fits where the hoop is. In front of and behind the hoop its
+// centre may be further out: half of the recorded passages rub along the rim first, up to 4 mm into it.
+bool ClearSegment(Vec3 from,Vec3 to,double a,double b)
 {
-    if(std::abs(b-a)<Epsilon)return Fits(from)&&Fits(to);
+    constexpr double extent=RuleProfileFIDA40::GoalThickness*0.5,contact=.01;
+    if(std::max(a,b)<-extent||std::min(a,b)>extent)return true;
+    if(std::abs(b-a)<Epsilon)return Fits(from,contact)&&Fits(to,contact);
     double t0=(-extent-a)/(b-a),t1=(extent-a)/(b-a);
     if(t0>t1)std::swap(t0,t1);
     t0=std::clamp(t0,0.0,1.0);t1=std::clamp(t1,0.0,1.0);
-    return Fits(Interpolate(from,to,t0))&&Fits(Interpolate(from,to,t1));
+    return Fits(Interpolate(from,to,t0),contact)&&Fits(Interpolate(from,to,t1),contact);
 }
 }
 MatchRules::MatchRules(){Reset();}
@@ -96,7 +100,7 @@ void MatchRules::ProcessMotion(int id,int attackingTeam,Vec3 from,Vec3 to,bool b
         }
     }
     if(transit.direction==0)return;
-    transit.clear=transit.clear&&ClearSegment(from,to,a,b,extent);
+    transit.clear=transit.clear&&ClearSegment(from,to,a,b);
     const bool complete=transit.direction==1?b>=extent:b<=-extent;
     const bool withdrew=transit.direction==1?b<=-extent:b>=extent;
     if(complete)

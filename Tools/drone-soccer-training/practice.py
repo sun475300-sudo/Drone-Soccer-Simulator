@@ -19,7 +19,7 @@ except ImportError:  # the tests run without it, only slower
     def njit(**_options):
         return lambda function: function
 
-for _name in ("_fits", "referee", "_apart", "_round_the_ring", "decide", "steer"):
+for _name in ("_fits", "_clear", "referee", "_apart", "_round_the_ring", "decide", "steer"):
     setattr(soccer, _name, njit(nogil=True)(getattr(soccer, _name)))
 
 PADS = np.array([[-6.5, y, 0.2] for y in (0, -1.25, -2.5, 1.25, 2.5)]
