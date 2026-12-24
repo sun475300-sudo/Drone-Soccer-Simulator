@@ -160,11 +160,11 @@ double BruteGridShortestPath(PointM StartM,PointM TargetM,const ObstacleSet& Obs
     constexpr double MinXM=-3.0;
     constexpr double MinYM=-2.0;
     const std::size_t NodeCount=static_cast<std::size_t>(Columns*Rows);
-    const auto IndexOf=[](int Column,int Row)
+    const auto IndexOf=[=](int Column,int Row)
     {
         return static_cast<std::size_t>(Row*Columns+Column);
     };
-    const auto PointAt=[](int Column,int Row)
+    const auto PointAt=[=](int Column,int Row)
     {
         return PointM{MinXM+static_cast<double>(Column)*StepM,MinYM+static_cast<double>(Row)*StepM};
     };

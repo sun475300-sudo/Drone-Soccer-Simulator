@@ -41,9 +41,12 @@ jobs:
           persist-credentials: false
       - name: MSVC unit tests
         run: |
-          foreach ($test in Get-ChildItem Tests\run-*-tests.ps1 | Where-Object { Select-String -LiteralPath $_.FullName -Pattern vswhere -Quiet }) {
-            Write-Output "::group::$($test.Name)"; & $test.FullName; Write-Output '::endgroup::'
+          $failed = foreach ($test in Get-ChildItem Tests\run-*-tests.ps1 | Where-Object { Select-String -LiteralPath $_.FullName -Pattern vswhere -Quiet }) {
+            Write-Host "::group::$($test.Name)"
+            try { & $test.FullName | Out-Host } catch { Write-Host $_; $test.Name }
+            Write-Host '::endgroup::'
           }
+          if ($failed) { throw "Failed: $($failed -join ', ')" }
       - name: Launcher and source ZIP
         run: |
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/out:$env:RUNNER_TEMP\launcher.exe" Scripts\PortableLauncher.cs
