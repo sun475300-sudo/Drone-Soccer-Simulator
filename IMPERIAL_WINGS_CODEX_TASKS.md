@@ -75,6 +75,7 @@
 - [x] main 게임 코드 통합(0.7.15-dev-safety3, 2026-12-24).
 - [x] 골대 테두리를 스친 완전 통과를 득점으로 판정(2026-12-24, [근거](docs/verification.md#goal-judgement)). Unreal 빌드는 남음.
 - [x] 정식 경기 시동: 준비 시간 거부 → 세트 중 시동·이륙·착륙 → 정비 시간 거부(2026-12-24, [기록](docs/verification.md#main-merge-20261224), Linux/Wine 키보드).
+- [ ] 게임 점수판으로 상대 단계 정하기: 코드와 자동 시험 완료(`4fb309f`, 2026-12-25, [기록](docs/verification.md#sdacs-soccer-20261224)). Unreal 빌드와 화면 확인 남음.
 - [ ] 개발본 0.7.22 공개.
 
 완료 근거: [검증 기록](docs/verification.md#safety3-recheck-20261224).
