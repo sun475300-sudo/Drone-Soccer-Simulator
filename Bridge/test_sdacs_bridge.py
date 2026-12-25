@@ -153,7 +153,8 @@ class BridgeTests(unittest.TestCase):
 
     def test_validation_and_no_fallback(self):
         invalid = []
-        for field, value in [("dt", -1), ("dt", float("nan")), ("dt", True), ("mode", "invented"), ("drones", [])]:
+        for field, value in [("dt", -1), ("dt", float("nan")), ("dt", True), ("mode", "invented"), ("drones", []),
+                             ("score", [1]), ("score", [0, -1]), ("score", [True, 0]), ("score", [0.5, 0]), ("score", "1:0")]:
             payload = request_payload(); payload[field] = value; invalid.append(payload)
         for field, value in [("position_m", [0, 0]), ("velocity_mps", [float("inf"), 0, 0]),
                              ("home_m", [20, 0, 1]), ("id", True), ("id", 10)]:

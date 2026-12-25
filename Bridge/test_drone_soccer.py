@@ -14,6 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"Bridge")]
 import drone_soccer as soccer
+from drone_soccer_levels import LEVELS
 from sdacs_bridge import GuidanceBridge
 
 REPO = Path(os.environ.get("SDACS_REPO", str(ROOT.parent/"swarm-drone-atc")))
@@ -26,9 +27,11 @@ class Court:
 
     def __init__(self, bridge, person=None, newer=False):
         self.bridge, self.person = bridge, person
-        self.more = {"autonomous": True} if newer else {}  # the released game does not send this
+        self.more = [{"autonomous": not person or i != person[0]} if newer else {}  # the released game does not send this
+                     for i in range(10)]
         self.p, self.v = PADS.copy(), np.zeros((10, 3))
         self.time, self.command, self.request, self.last = 0.0, 1, 0, None
+        self.scoreboard = {}  # nor this
 
     def press(self, mode):
         self.command += 1
@@ -40,8 +43,8 @@ class Court:
             "protocol_version": 2, "session_id": "12345678-1234-4234-8234-123456789abc",
             "command_id": self.command, "request_id": self.request, "mode": self.mode, "dt": dt,
             "drones": [dict(id=i, position_m=self.p[i].tolist(), velocity_mps=self.v[i].tolist(),
-                            home_m=(PADS[i]+[0, 0, .05]).tolist(), **{**self.more, **more.get(str(i), {})})
-                       for i in range(10)]})
+                            home_m=(PADS[i]+[0, 0, .05]).tolist(), **{**self.more[i], **more.get(str(i), {})})
+                       for i in range(10)], **self.scoreboard})
         return self.last
 
     def run(self, seconds, each=None):
@@ -251,6 +254,19 @@ class SoccerOverSdacsTests(unittest.TestCase):
         result = json.loads(self.memory.read_text(encoding="utf-8"))
         self.assertLess(result["level"], start)
         self.assertEqual(len(result["sets"]), 1)
+
+    def test_the_scoreboard_of_the_game_decides_the_next_opponent(self):
+        start = soccer.Rival(self.memory, top=len(LEVELS)-1).level
+        court = self.court(person=(0, lambda t: PADS[0]), newer=True)  # on its pad: by its own count red wins
+        court.scoreboard = {"score": [2, 0]}  # from before kick-off, not part of the set
+
+        def play(answer):
+            if answer["soccer"]["time_s"] > 30:
+                court.scoreboard = {"score": [5, 1]}
+        court.run(210, play)
+        result = json.loads(self.memory.read_text(encoding="utf-8"))
+        self.assertEqual(result, {"level": start+1, "sets": [[start, 3, 1]]})
+        self.assertEqual(court.last["soccer"]["score"], [3, 1])
 
     def test_a_set_broken_off_after_a_minute_still_counts(self):
         for seconds, sets in ((40, 0), (90, 1)):

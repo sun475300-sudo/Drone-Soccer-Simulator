@@ -261,6 +261,7 @@ void AImperialMatchManager::RequestGuidance()
     O->SetNumberField(TEXT("command_id"),static_cast<double>(Ticket.Command));
     O->SetNumberField(TEXT("request_id"),static_cast<double>(Ticket.Request));
     O->SetStringField(TEXT("mode"),GuidanceMode());
+    O->SetArrayField(TEXT("score"),{MakeShared<FJsonValueNumber>(Rules.Score(0)),MakeShared<FJsonValueNumber>(Rules.Score(1))});
     TArray<TSharedPtr<FJsonValue>> List;
     for(int32 I=0;I<Drones.Num();++I){auto D=MakeShared<FJsonObject>();D->SetNumberField(TEXT("id"),I);D->SetArrayField(TEXT("position_m"),JsonVector(Drones[I]->GetActorLocation()/100.));D->SetArrayField(TEXT("velocity_mps"),JsonVector(Drones[I]->GetBodyMesh()->GetPhysicsLinearVelocity()/100.));D->SetArrayField(TEXT("home_m"),JsonVector(Homes[I]/100.));D->SetBoolField(TEXT("autonomous"),Drones[I]->IsAutonomousEnabled());List.Add(MakeShared<FJsonValueObject>(D));}
     O->SetArrayField(TEXT("drones"),List);FString Body;auto Writer=TJsonWriterFactory<>::Create(&Body);FJsonSerializer::Serialize(O,Writer);

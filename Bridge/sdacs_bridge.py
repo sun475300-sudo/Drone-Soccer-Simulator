@@ -259,10 +259,15 @@ class GuidanceBridge:
             by_hand.append(autonomous is False)
             told = told and autonomous is not None
         by_hand = [d[0] for d, manual in zip(drones, by_hand) if manual] if told else None
+        score = payload.get("score")  # both teams' goals, sent by game builds after 0.7.15
+        if score is not None:
+            if not isinstance(score, list) or len(score) != 2 or not all(type(n) is int and 0 <= n < 1000 for n in score):
+                raise ValueError("score must be the goals of both teams")
+            score = np.array(score)
         drones.sort(key=lambda d: d[0])
         with self.lock:
             if correlation is None:
-                return self._compute(mode, float(dt), drones, by_hand)
+                return self._compute(mode, float(dt), drones, by_hand, score)
             session_id = correlation["session_id"]
             state = self.sessions.get(session_id, PlannerSession())
             generation, sequence = correlation["command_id"], correlation["request_id"]
@@ -281,12 +286,12 @@ class GuidanceBridge:
             self.sessions.move_to_end(session_id)
             while len(self.sessions) > 16:
                 self.sessions.popitem(last=False)
-            result = self._compute(mode, float(dt), drones, by_hand, state)
+            result = self._compute(mode, float(dt), drones, by_hand, score, state)
             result.update(correlation)
             result["mode"] = mode
             return result
 
-    def _soccer(self, plan, dt: float, drones: list, by_hand: list | None) -> list | None:
+    def _soccer(self, plan, dt: float, drones: list, by_hand: list | None, score) -> list | None:
         """Ten targets for the running set, or None when it is over and everyone should go home."""
         p, v, homes = (np.array([d[k] for d in drones]) for k in (1, 2, 3))
         match, strongest = plan.soccer, len(LEVELS)-1
@@ -299,7 +304,7 @@ class GuidanceBridge:
         if match.over:
             return None
         waiting = match.play_from is None
-        if not match.advance(dt, p, v, homes, by_hand, tactics, pace):
+        if not match.advance(dt, p, v, homes, by_hand, tactics, pace, score):
             plan.notice = f"Set over, blue {match.score[0]} : {match.score[1]} red."
             if self._remember(match):
                 plan.notice += f" Next opponent level {self.rival.level} of {strongest}."
@@ -347,7 +352,7 @@ class GuidanceBridge:
                         p[i], p[j], v[i], v[j], params["k_rep_drone"]*avoid[i], params["d0_drone"])
         return force
 
-    def _compute(self, mode: str, dt: float, drones: list, by_hand=None, state=None) -> dict:
+    def _compute(self, mode: str, dt: float, drones: list, by_hand=None, score=None, state=None) -> dict:
         plan = self if state is None else state
         started = time.perf_counter()
         playing = mode == "mission" and self.play == "soccer" and len(drones) == 10
@@ -368,7 +373,7 @@ class GuidanceBridge:
         extra = {}
         if playing:
             plan.notice = None
-            targets = self._soccer(plan, dt, drones, by_hand)
+            targets = self._soccer(plan, dt, drones, by_hand, score)
             if plan.notice:  # shown once by game builds after 0.7.15
                 extra["notice"] = plan.notice
             match = plan.soccer

@@ -224,14 +224,15 @@ class SoccerSet:
         self.stage, self.clock = np.full(10, READY), np.zeros(10)
         self.side = np.array([1.0, -1.0]*5)
         self.goal, self.speed, self.avoid = np.zeros((10, 3)), np.zeros(10), np.zeros(10)
-        self.before, self.hand_flown, self.parked = None, [], set()
+        self.before, self.hand_flown, self.parked, self.earlier = None, [], set(), None
 
-    def advance(self, dt, p, v, homes, by_hand, tactics, pace):
+    def advance(self, dt, p, v, homes, by_hand, tactics, pace, scoreboard=None):
         """Judge the last movement and choose ten destinations. Returns False once the set is over."""
         self.time += dt
         if by_hand is not None:
             self.hand_flown = by_hand
         if self.play_from is None:
+            self.earlier = scoreboard
             self._kick_off(p, v, homes, by_hand is None)
         elif self.time-self.play_from >= SET_S:
             self.over = True
@@ -244,6 +245,9 @@ class SoccerSet:
             decide(p, v, self.offside, self.stage, self.clock, self.side, tactics, dt,
                    self.goal, self.speed, self.avoid)
             self.speed *= np.repeat(pace, 5)
+        if self.earlier is not None and scoreboard is not None:
+            # The set ends the way the game shows it. The count above is generous on purpose.
+            self.score[:] = scoreboard-self.earlier
         self.before = p.copy()
         return not self.over
 
