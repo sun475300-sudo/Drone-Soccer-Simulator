@@ -25,7 +25,7 @@
 
 위에서부터 중요한 순서다.
 
-1. **드론축구 추가 파일을 릴리스에 붙이기.** 사용자가 공개를 요청했다. 클라우드 세션은 GitHub로 압축 파일을 보낼 수 없어 PC에서 한다. ZIP과 `릴리스_설명.md`(기존 설명 뒤에 안내를 붙인 완성본)는 사용자에게 전달한 인수인계 폴더에 있다. SHA-256이 `a84ff727310588538ca5b980b54b171f8f7c2f8249c78af55f0a68f9bb4a03bf`인지 먼저 확인한다.
+1. **드론축구 추가 파일을 릴리스에 붙이기.** 사용자가 공개를 요청했고 [화면으로 한 세트를 확인했다](verification.md#sdacs-soccer-20261224). 클라우드 세션은 GitHub로 압축 파일을 보낼 수 없어 PC나 브라우저의 [릴리스 편집 화면](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/releases/edit/v0.7.15-dev-safety3)에서 붙인다. ZIP과 `릴리스_설명.md`(기존 설명 뒤에 안내를 붙인 완성본)는 사용자에게 전달한 인수인계 폴더에 있다. SHA-256이 `a84ff727310588538ca5b980b54b171f8f7c2f8249c78af55f0a68f9bb4a03bf`인지 먼저 확인한다.
 
    ```powershell
    Get-FileHash ImperialWings-0.7.15-dev-safety3-DroneSoccer-AddOn.zip
@@ -41,14 +41,15 @@
    - 단계는 게임 점수판이 아니라 브리지가 센 점수로 정한다. 판정에 3 cm 여유가 있어 시험에서 점수판은 0 : 3, 브리지는 0 : 4였다. 게임이 안내 요청에 점수를 함께 보내고 `Rival`이 그 점수를 쓰게 하면 해결된다.
    - 가장 높은 단계(10)도 계속 지는지. 그렇다면 [학습을 더 하거나](#학습-이어서-하기) 자율 기체의 최고 속도 2.2 m/s를 게임과 `practice.py`에서 함께 올린다.
 5. **새 미리보기 배포.** 새 패키지에는 드론축구가 기본으로 들어간다. 배포하면 README의 추가 파일 안내를 지운다. 배포는 사용자 확인을 받은 뒤 한다.
-6. **브랜치 정리.** `main`만 남기기로 했다. 클라우드에서는 삭제가 막혀 있어 남아 있다. 사용자 확인을 받은 뒤 실행한다.
+6. **브랜치 정리.** `main`만 남기기로 했고 사용자가 2026-12-24에 삭제를 승인했다. 클라우드에서는 삭제와 태그 만들기가 막혀 있어 PC에서 실행한다.
 
    ```powershell
    git fetch --prune
+   git push origin 92a233da8a133174ddcdd839f28477db23b61696:refs/tags/archive/topgun-training-0.7.11
    git push origin --delete codex/ai-difficulty-20261028 codex/ai-training codex/korean-radio-12150ce-20261028 codex/pilot-feedback codex/product-ui-20261028 codex/r9-solver-probe codex/topgun-training docs/readme-refresh-20261224 feature/drone-video-lab plan/complete-2026-10-31 release/v0.7.15-dev-safety3 video-review/2026-11-15 merge/latest-20261224 dependabot/pip/Tools/DroneVideoLab/pip-bbf36862e1 ci/windows-oneoff
    ```
 
-   `codex/topgun-training`의 커밋 `92a233d`만 `main`에 없고 [패치](history/topgun-training-0.7.11.patch)로 보관했다(화면 사진 1장 제외). `ci/windows-oneoff`는 끝난 임시 Windows 시험이다. 릴리스 태그 `v0.7.15-dev-safety3`는 지우지 않는다.
+   `codex/topgun-training`의 커밋 `92a233d`만 `main`에 없다. [패치](history/topgun-training-0.7.11.patch)로 보관했고(화면 사진 1장 제외), 위 첫 `push`가 지우기 전에 태그로도 남긴다. `ci/windows-oneoff`는 끝난 임시 Windows 시험이다. 릴리스 태그 `v0.7.15-dev-safety3`는 지우지 않는다.
 7. **실물 조종기, 다른 PC, DPI, 설치 화면** 시험과 [미구현 목록](master-development-plan.md#remaining-priorities).
 
 ## SDACS 드론축구와 학습하는 상대
