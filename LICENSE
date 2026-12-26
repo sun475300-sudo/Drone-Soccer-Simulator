@@ -1,0 +1,17 @@
+Copyright (c) 2026 장선우 (Sunwoo Jang). All rights reserved.
+
+[한국어]
+이 저장소의 소스 코드, 문서, 이미지, 3D 자산은 열람용으로 공개합니다.
+저작권자의 서면 허락 없이 복제, 수정, 배포하거나 상업적으로 이용할 수 없습니다.
+GitHub 이용약관이 허용하는 열람과 포크, 그리고 저작권자가 릴리스로 배포한
+실행 파일을 내려받아 개인적으로 실행하는 것은 허용합니다.
+제3자 구성 요소에는 THIRD_PARTY_NOTICES.md에 적힌 각각의 라이선스가 적용됩니다.
+
+[English]
+The source code, documentation, images and 3D assets in this repository are
+published for viewing only. You may not copy, modify, distribute or
+commercially use them without written permission from the copyright holder.
+Viewing and forking as permitted by the GitHub Terms of Service, and
+downloading and running the released executables for personal use, are allowed.
+Third-party components remain under their own licenses, as listed in
+THIRD_PARTY_NOTICES.md.
