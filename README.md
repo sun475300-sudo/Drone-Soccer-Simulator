@@ -4,6 +4,10 @@
 
 Windows에서 키보드나 USB 조종기로 연습하는 드론축구 시뮬레이터입니다. 경기장 밖 조종자 시점(LOS)에서 조종하고, 기본 비행은 기체를 수평으로 되돌려 주는 ANGLE입니다. 모터 힘과 강체 물리로 비행하지만, 실제 기체의 실측 특성을 보증하는 모델은 아닙니다.
 
+**처음 시작:** [다운로드와 실행](#download-steps) → [첫 비행](#첫-비행) → [USB 조종기 설정](#usb-조종기-설정). GitHub의 Source code ZIP은 실행 파일이 아닙니다. 시험한 내용과 남은 확인은 [확인 범위](#확인-범위)를 보세요.
+
+**개발자 안내:** [Source](Source/) · [Config](Config/) · [Content](Content/) · [Tests](Tests/) · [Scripts](Scripts/) · [Tools](Tools/) · [docs](docs/). 개발 PC의 별도 변경을 합치거나 옮기기 전 [인수인계](docs/handover-claude-code.md)를 확인하세요.
+
 ![첫 비행 안내 화면](https://raw.githubusercontent.com/sun475300-sudo/Drone-Soccer-Simulator/v0.7.13-rc1/docs/images/v0.7.13-first-flight-ko-720.png)
 
 화면은 v0.7.13-rc1에서 촬영했습니다.
