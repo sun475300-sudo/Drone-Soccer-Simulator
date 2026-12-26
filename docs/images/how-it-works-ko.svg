@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" role="img" aria-label="처음 시작하는 순서" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+<rect width="900" height="240" fill="#fff"/>
+<rect x="20" y="30" width="192" height="130" rx="14" fill="#f1f3f5" stroke="#868e96" stroke-width="2"/>
+<text x="116" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">1. 설치</text>
+<text x="116" y="102" text-anchor="middle" font-size="15" fill="#212529">파일을 내려받아</text>
+<text x="116" y="126" text-anchor="middle" font-size="15" fill="#212529">실행합니다</text>
+<path d="M214 95h16" stroke="#495057" stroke-width="3"/><path d="M228 87l12 8-12 8z" fill="#495057"/>
+<rect x="242" y="30" width="192" height="130" rx="14" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="338" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">2. 띄우기</text>
+<text x="338" y="102" text-anchor="middle" font-size="15" fill="#212529">F1 안내를 따라</text>
+<text x="338" y="126" text-anchor="middle" font-size="15" fill="#212529">이륙과 착륙을 익힙니다</text>
+<path d="M436 95h16" stroke="#495057" stroke-width="3"/><path d="M450 87l12 8-12 8z" fill="#495057"/>
+<rect x="464" y="30" width="192" height="130" rx="14" fill="#fff3bf" stroke="#f08c00" stroke-width="2"/>
+<text x="560" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">3. 골 넣기</text>
+<text x="560" y="102" text-anchor="middle" font-size="15" fill="#212529">드론을 몰아</text>
+<text x="560" y="126" text-anchor="middle" font-size="15" fill="#212529">둥근 골대를 통과합니다</text>
+<path d="M658 95h16" stroke="#495057" stroke-width="3"/><path d="M672 87l12 8-12 8z" fill="#495057"/>
+<rect x="686" y="30" width="192" height="130" rx="14" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/>
+<text x="782" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">4. 겨루기</text>
+<text x="782" y="102" text-anchor="middle" font-size="15" fill="#212529">AI 수비를 상대로</text>
+<text x="782" y="126" text-anchor="middle" font-size="15" fill="#212529">경기를 연습합니다</text>
+<text x="450" y="205" text-anchor="middle" font-size="15" fill="#495057">키보드만 있어도 시작할 수 있습니다. 조종기는 나중에 연결해도 됩니다.</text></svg>

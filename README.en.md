@@ -4,9 +4,19 @@
 
 Imperial Wings is a Windows drone soccer simulator for practice with a keyboard or a USB controller. You fly from the pilot's line of sight (LOS) outside the court, and the default ANGLE mode returns the aircraft to level. Flight uses motor forces and rigid-body physics, but it is not a measured model of a real aircraft.
 
-![First-flight guide, Korean interface](https://raw.githubusercontent.com/sun475300-sudo/Drone-Soccer-Simulator/v0.7.13-rc1/docs/images/v0.7.13-first-flight-ko-720.png)
+![First-flight guide](https://raw.githubusercontent.com/sun475300-sudo/Drone-Soccer-Simulator/v0.7.13-rc1/docs/images/v0.7.13-first-flight-en-720.png)
 
 Screenshot from v0.7.13-rc1.
+
+## What is drone soccer?
+
+It is a five-a-side match in which a drone inside a round cage is the ball. You score by flying the 40 cm drone through the other team's ring-shaped goal, which has a 60 cm opening. Only one aircraft per team, the **striker**, can score. The others clear the way or guard the goal. A set lasts three minutes. The [rules summary](docs/rules-sources-2026.md) (Korean) lists the sources for these numbers.
+
+This program lets you practise on a computer without a real drone.
+
+![How to get started](docs/images/how-it-works-en.svg)
+
+Start with [Download and run](#download-and-run) below and work down the page.
 
 ## Versions
 
@@ -113,6 +123,22 @@ Automated checks use synthetic input and do not stand in for flying with a real 
 4. Calibrate thrust, drag, battery and sensor values from measurements
 5. Referee tools, mixed 5v5, LAN and online play, country and world rankings, more languages
 
+## Folders
+
+You do not need these to play. They are for development.
+
+| Location | Contents |
+|---|---|
+| `Source/`, `Content/`, `Config/`, `ArtSource/` | Unreal game code, assets, settings and original textures |
+| `Bridge/` | Autonomous practice program (SDACS link) |
+| `Tools/` | Video review and training tools |
+| `Scripts/`, `Packaging/`, `Tests/` | Building, packaging and testing |
+| `docs/` | Guides, rules and verification records |
+
 ## Feedback
 
 Report problems and ideas in [GitHub Issues](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/issues). Include your version, steps, and what you expected and saw. You can also attach a report made with the `feedback-form.html` in the ZIP. The form only saves a file; it never sends anything. Do not attach personal data or controller calibration files.
+
+## License
+
+All rights reserved. The code and materials are published for viewing; [LICENSE](LICENSE) states what is allowed. Third-party components follow [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

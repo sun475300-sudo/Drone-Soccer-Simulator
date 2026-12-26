@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" role="img" aria-label="How to get started" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+<rect width="900" height="240" fill="#fff"/>
+<rect x="20" y="30" width="192" height="130" rx="14" fill="#f1f3f5" stroke="#868e96" stroke-width="2"/>
+<text x="116" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">1. Install</text>
+<text x="116" y="102" text-anchor="middle" font-size="15" fill="#212529">Download the game</text>
+<text x="116" y="126" text-anchor="middle" font-size="15" fill="#212529">and run it</text>
+<path d="M214 95h16" stroke="#495057" stroke-width="3"/><path d="M228 87l12 8-12 8z" fill="#495057"/>
+<rect x="242" y="30" width="192" height="130" rx="14" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="338" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">2. Take off</text>
+<text x="338" y="102" text-anchor="middle" font-size="15" fill="#212529">Press F1 to learn</text>
+<text x="338" y="126" text-anchor="middle" font-size="15" fill="#212529">takeoff and landing</text>
+<path d="M436 95h16" stroke="#495057" stroke-width="3"/><path d="M450 87l12 8-12 8z" fill="#495057"/>
+<rect x="464" y="30" width="192" height="130" rx="14" fill="#fff3bf" stroke="#f08c00" stroke-width="2"/>
+<text x="560" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">3. Score</text>
+<text x="560" y="102" text-anchor="middle" font-size="15" fill="#212529">Fly the drone through</text>
+<text x="560" y="126" text-anchor="middle" font-size="15" fill="#212529">the round goal</text>
+<path d="M658 95h16" stroke="#495057" stroke-width="3"/><path d="M672 87l12 8-12 8z" fill="#495057"/>
+<rect x="686" y="30" width="192" height="130" rx="14" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/>
+<text x="782" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#212529">4. Compete</text>
+<text x="782" y="102" text-anchor="middle" font-size="15" fill="#212529">Practise a match</text>
+<text x="782" y="126" text-anchor="middle" font-size="15" fill="#212529">against AI defenders</text>
+<text x="450" y="205" text-anchor="middle" font-size="15" fill="#495057">A keyboard is enough to start. You can connect a controller later.</text></svg>

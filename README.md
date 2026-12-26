@@ -8,6 +8,16 @@ Windows에서 키보드나 USB 조종기로 연습하는 드론축구 시뮬레�
 
 화면은 v0.7.13-rc1에서 촬영했습니다.
 
+## 드론축구가 뭔가요?
+
+둥근 보호망을 두른 드론이 공이 되는 5대5 경기입니다. 지름 40 cm인 드론을 조종해 상대 팀의 둥근 골대(안지름 60 cm)를 통과하면 점수를 얻습니다. 골을 넣을 수 있는 기체는 팀마다 한 대인 **스트라이커**뿐이고, 나머지는 길을 열거나 골대를 막습니다. 한 세트는 3분입니다. 수치의 출처는 [규정 정리](docs/rules-sources-2026.md)에 있습니다.
+
+이 프로그램에서는 실제 드론 없이 컴퓨터로 연습할 수 있습니다.
+
+![처음 시작하는 순서](docs/images/how-it-works-ko.svg)
+
+아래 [다운로드와 실행](#download-steps)부터 차례로 따라 하면 됩니다.
+
 ## 버전 현황
 
 | 구분 | 버전 | 상태 |
@@ -129,7 +139,23 @@ AI 설정의 **저장 기록 비교**에서 기록 두 개를 골라 비교할 �
 
 [전체 개발 계획](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/blob/v0.7.14-rc1/docs/master-development-plan.md) · [상세 기능 명세](docs/simulator-feature-plan.md) · [작업 체크리스트](IMPERIAL_WINGS_CODEX_TASKS.md)
 
+## 폴더 안내
+
+게임만 하려면 이 폴더들을 볼 필요가 없습니다. 개발할 때 참고하세요.
+
+| 위치 | 내용 |
+|---|---|
+| `Source/`, `Content/`, `Config/`, `ArtSource/` | Unreal 게임 코드, 화면 자산, 설정, 원본 텍스처 |
+| `Bridge/` | 자율 훈련 프로그램(SDACS 연동) |
+| `Tools/` | 영상 복기 도구와 학습 도구 |
+| `Scripts/`, `Packaging/`, `Tests/` | 빌드, 배포, 시험 |
+| `docs/` | 설명서, 규정, 검증 기록 |
+
 <a id="feedback-form"></a>
 ## 의견 보내기
 
 오류나 개선 의견은 [GitHub Issues](https://github.com/sun475300-sudo/Drone-Soccer-Simulator/issues)에 남겨 주세요. 버전, 재현 순서, 기대한 동작과 실제 동작을 적어 주시면 됩니다. ZIP에 들어 있는 `feedback-form.html`로 보고서를 만들어 첨부해도 됩니다. 양식은 파일로 저장만 하며 자동으로 보내지 않습니다. 개인정보나 조종기 보정 파일은 첨부하지 마세요.
+
+## 라이선스
+
+저작권자가 모든 권리를 보유합니다. 코드와 자료는 열람용으로 공개하며, 허용 범위는 [LICENSE](LICENSE)에 있습니다. 제3자 구성 요소는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 따릅니다.
